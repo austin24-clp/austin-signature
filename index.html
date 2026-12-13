@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Austin Signature | Book your cut</title>
+<style>
+:root{--bg:#0b0b0b;--card:#161616;--line:#2a2a2a;--gold:#c9a24b;--text:#f4f1ea;--mute:#a39b8b;--bad:#e5645a;--ok:#6fcf97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+header{padding:28px 20px 8px;text-align:center}
+h1{margin:0;font-size:26px;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}
+.tag{color:var(--mute);margin:6px 0 0;font-style:italic}
+main{max-width:520px;margin:0 auto;padding:8px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+h2{font-size:17px;margin:0 0 10px;color:var(--gold)}
+label{display:block;margin:10px 0 4px;color:var(--mute);font-size:14px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f0f0f;color:var(--text);font:inherit}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.row.on{border-color:var(--gold)}
+.row label{margin:0;flex:1;color:var(--text);font-size:16px;display:flex;gap:10px;align-items:center}
+.row input{width:auto}
+.p{color:var(--gold);font-weight:600;white-space:nowrap}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--gold);color:#111;font:inherit;font-weight:700;margin-top:14px}
+button.link{background:none;color:var(--gold);font-weight:500;margin-top:6px}
+button:disabled{opacity:.5}
+.msg{margin-top:10px;font-size:14px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+.tot{display:flex;justify-content:space-between;gap:10px;margin:4px 0}
+.tot.big{font-size:19px;font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.small{color:var(--mute);font-size:13px}
+.hidden{display:none}
+.b{border-top:1px solid var(--line);padding:10px 0}
+.b:first-child{border-top:0}
+</style>
+</head>
+<body>
+<header>
+<h1>Austin Signature</h1>
+<p class="tag">Clean Fades, Real Signature Style.</p>
+</header>
+<main>
+
+<section id="auth" class="card">
+<h2 id="authTitle">Log in</h2>
+<div id="regOnly" class="hidden">
+<label for="name">Full name</label><input id="name" autocomplete="name">
+<label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel">
+</div>
+<label for="email">Email</label><input id="email" type="email" autocomplete="email">
+<label for="pw">Password (at least 6 characters)</label><input id="pw" type="password" autocomplete="current-password">
+<button id="authBtn">Log in</button>
+<button class="link" id="authSwap">New here? Create an account</button>
+<div id="authMsg" class="msg"></div>
+</section>
+
+<section id="app" class="hidden">
+<div class="card"><div class="tot"><span id="who" class="small"></span><button class="link" id="logout" style="width:auto;margin:0">Log out</button></div></div>
+
+<div class="card"><h2>1. Choose services</h2><div id="services" class="small">Loading...</div></div>
+
+<div class="card"><h2>2. Barber</h2>
+<select id="barber"><option value="">Any available barber</option></select></div>
+
+<div class="card"><h2>3. Where?</h2>
+<div class="row"><label><input type="radio" name="loc" value="shop" checked> Visit the shop</label></div>
+<div class="row"><label><input type="radio" name="loc" value="home"> Home service</label><span class="p" id="homeFee"></span></div>
+<div id="addrBox" class="hidden">
+<label for="addr">Your address</label><textarea id="addr" rows="2"></textarea>
+<p class="small">If you are far from the shop, a transport charge will be agreed with you before your booking is accepted.</p>
+</div></div>
+
+<div class="card"><h2>4. Date and time</h2><input id="when" type="datetime-local"></div>
+
+<div class="card"><h2>5. Payment</h2>
+<div class="row"><label><input type="radio" name="pay" value="after_service" checked> Pay after service</label></div>
+<div class="row"><label><input type="radio" name="pay" value="online" disabled> Pay online</label><span class="small">Coming soon</span></div>
+<label for="notes">Notes (optional)</label><textarea id="notes" rows="2"></textarea></div>
+
+<div class="card"><h2>Your total</h2>
+<div class="tot"><span>Services</span><span id="tSvc">₦0</span></div>
+<div class="tot hidden" id="tHomeRow"><span>Home-service fee</span><span id="tHome">₦0</span></div>
+<div class="tot hidden" id="tTrRow"><span>Transport</span><span class="small">To be confirmed with you</span></div>
+<div class="tot big"><span id="tLabel">Total</span><span id="tAll">₦0</span></div>
+<button id="submit">Submit booking</button>
+<div id="bookMsg" class="msg"></div></div>
+
+<div class="card"><h2>My bookings</h2><div id="mine" class="small">Loading...</div></div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL='https://rgapjfujhmyjdgjcbnzh.supabase.co';
+const PUBLISHABLE_KEY='sb_publishable_FwSdG-vB4Gc6eVeDvTYeNw_ByWG-sPk';
+const sb=supabase.createClient(SUPABASE_URL,PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+const naira=n=>'₦'+Number(n).toLocaleString('en-NG');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const msg=(el,t,c)=>{el.textContent=t;el.className='msg '+(c||'')};
+const chosen=()=>[...document.querySelectorAll('#services input:checked')].map(i=>i.value);
+const loc=()=>document.querySelector('input[name=loc]:checked').value;
+let services=[],homeFee=5000,registering=false;
+
+/* ---------- Log in / sign up ---------- */
+$('authSwap').onclick=()=>{
+  registering=!registering;
+  $('authTitle').textContent=registering?'Create account':'Log in';
+  $('authBtn').textContent=registering?'Create account':'Log in';
+  $('authSwap').textContent=registering?'Have an account? Log in':'New here? Create an account';
+  $('regOnly').classList.toggle('hidden',!registering);
+  msg($('authMsg'),'');
+};
+$('authBtn').onclick=async()=>{
+  const email=$('email').value.trim(),password=$('pw').value;
+  if(!email||password.length<6){msg($('authMsg'),'Enter your email and a password of at least 6 characters.','bad');return}
+  $('authBtn').disabled=true;
+  try{
+    if(registering){
+      const full_name=$('name').value.trim(),phone=$('phone').value.trim();
+      if(!full_name||!phone){msg($('authMsg'),'Enter your name and phone number.','bad');return}
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone},emailRedirectTo:location.origin+location.pathname}});
+      if(error)throw error;
+      if(!data.session)msg($('authMsg'),'Account created. Check your email, tap the confirm link, then log in.','ok');
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email,password});
+      if(error)throw error;
+    }
+  }catch(e){msg($('authMsg'),e.message,'bad')}
+  finally{$('authBtn').disabled=false}
+};
+$('logout').onclick=()=>sb.auth.signOut();
+
+function show(session){
+  $('auth').classList.toggle('hidden',!!session);
+  $('app').classList.toggle('hidden',!session);
+  if(session){$('who').textContent=session.user.email;setTimeout(loadData,0)}
+}
+sb.auth.onAuthStateChange((_e,session)=>show(session));
+sb.auth.getSession().then(({data})=>show(data.session));
+
+/* ---------- Load services, barbers, fee ---------- */
+async function loadData(){
+  const [s,b,f]=await Promise.all([
+    sb.from('services').select('id,name,price_ngn').order('sort_order'),
+    sb.from('barbers').select('id,display_name').order('display_name'),
+    sb.from('settings').select('value_ngn').eq('key','nearby_home_service_fee').maybeSingle()
+  ]);
+  if(s.error){$('services').textContent='Could not load services. Please refresh.';return}
+  services=s.data||[];
+  if(f.data)homeFee=f.data.value_ngn;
+  $('services').className='';
+  $('services').innerHTML=services.map(x=>`<div class="row"><label><input type="checkbox" value="${esc(x.id)}"> ${esc(x.name)}</label><span class="p">${naira(x.price_ngn)}</span></div>`).join('');
+  $('barber').innerHTML='<option value="">Any available barber</option>'+(b.data||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.display_name)}</option>`).join('');
+  $('homeFee').textContent='+ '+naira(homeFee);
+  const d=new Date(Date.now()-new Date().getTimezoneOffset()*60000);
+  $('when').min=d.toISOString().slice(0,16);
+  totals();loadMine();
+}
+
+/* ---------- Totals ---------- */
+function totals(){
+  const ids=chosen();
+  const sum=services.filter(s=>ids.includes(s.id)).reduce((a,s)=>a+s.price_ngn,0);
+  const home=loc()==='home';
+  $('addrBox').classList.toggle('hidden',!home);
+  $('tHomeRow').classList.toggle('hidden',!home);
+  $('tTrRow').classList.toggle('hidden',!home);
+  $('tSvc').textContent=naira(sum);
+  $('tHome').textContent=naira(homeFee);
+  $('tAll').textContent=naira(sum+(home?homeFee:0));
+  $('tLabel').textContent=home?'Total (before transport)':'Total';
+}
+$('app').addEventListener('change',e=>{
+  if(e.target.closest('#services')){e.target.closest('.row').classList.toggle('on',e.target.checked)}
+  totals();
+});
+
+/* ---------- Submit booking ---------- */
+$('submit').onclick=async()=>{
+  const ids=chosen(),t=$('when').value;
+  if(!ids.length){msg($('bookMsg'),'Choose at least one service.','bad');return}
+  if(!t){msg($('bookMsg'),'Choose a date and time.','bad');return}
+  if(loc()==='home'&&!$('addr').value.trim()){msg($('bookMsg'),'Enter your address for home service.','bad');return}
+  $('submit').disabled=true;msg($('bookMsg'),'Sending...');
+  const {error}=await sb.rpc('create_booking',{
+    p_service_ids:ids,
+    p_barber_id:$('barber').value||null,
+    p_location_type:loc(),
+    p_address:$('addr').value.trim()||null,
+    p_starts_at:new Date(t).toISOString(),
+    p_payment_method:document.querySelector('input[name=pay]:checked').value,
+    p_notes:$('notes').value.trim()||null
+  });
+  $('submit').disabled=false;
+  if(error){
+    msg($('bookMsg'),error.code==='23P01'?'That time is already taken for this barber. Please choose another time.':error.message,'bad');
+    return;
+  }
+  msg($('bookMsg'),'Booking request sent. It shows below as Pending until Austin Signature confirms it.','ok');
+  loadMine();
+};
+
+/* ---------- My bookings ---------- */
+async function loadMine(){
+  const {data,error}=await sb.from('bookings')
+    .select('id,starts_at,status,location_type,services_total_ngn,home_fee_ngn,transport_fee_ngn')
+    .order('starts_at',{ascending:false}).limit(20);
+  if(error){$('mine').textContent='Could not load your bookings.';return}
+  if(!data.length){$('mine').textContent='No bookings yet.';return}
+  $('mine').className='';
+  $('mine').innerHTML=data.map(b=>{
+    const home=b.location_type==='home';
+    const tr=home?(b.transport_fee_ngn==null?' + transport (to be confirmed)':' + '+naira(b.transport_fee_ngn)+' transport'):'';
+    const when=new Date(b.starts_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'});
+    return `<div class="b"><div><b>${esc(when)}</b> <span class="p">${esc(b.status)}</span></div><div class="small">${home?'Home service':'Shop visit'} · ${naira(b.services_total_ngn+b.home_fee_ngn)}${esc(tr)}</div></div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
