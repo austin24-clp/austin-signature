@@ -90,10 +90,15 @@ nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
 .shop-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:12px}
 .shop-button{display:flex;justify-content:center;align-items:center;min-height:44px;padding:8px;border:1px solid #665536;border-radius:10px;text-decoration:none;text-align:center;font-size:13px;font-weight:600}
 .shop-button.primary{background:var(--gold);border-color:var(--gold);color:#111}
+body.signed-in:not(.signed-in-owner) #roleNav,
+body.signed-in:not(.signed-in-owner) #allEntrances,
+body.signed-in:not(.signed-in-owner) #welcome,
+body.signed-in:not(.signed-in-owner) a.back-home{display:none!important}
+body.auth-pending #roleNav,body.auth-pending a.back-home{display:none!important}
 </style>
 </head>
-<body>
-<header><h1>Austin Signature</h1><p class="tag">Barber entrance</p></header>
+<body class="auth-pending">
+<header><h1>Austin Signature</h1><p class="tag" id="barberHeaderTag">Barber entrance</p></header>
 <main>
 <nav class="role-nav" id="roleNav" aria-label="Choose your entrance">
 <a id="customerLink" href="./?as=customer">Customer</a>
@@ -118,7 +123,7 @@ nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
 </section>
 <div id="notice" class="msg" role="status" aria-live="polite">Loading...</div>
 <section id="app" class="hidden">
-<div class="card"><div class="tot"><span id="who" class="small detail"></span><button class="link" id="logout" style="width:auto;margin:0">Log out</button></div></div>
+<div class="card"><p class="small" style="margin:0 0 4px;color:var(--gold);font-weight:600;letter-spacing:.06em;text-transform:uppercase">Barber dashboard</p><h2 style="margin-bottom:8px">Your work at Austin Signature</h2><div class="tot"><span id="who" class="small detail"></span><button class="link" id="logout" style="width:auto;margin:0">Log out</button></div></div>
 <div class="card" id="applicationCard">
 <h2>Your barber profile</h2>
 <p class="small">Austin Signature reviews every application. After approval, customers can see your name, area and short bio. Your phone number is visible only to you and the owner.</p>
@@ -166,6 +171,9 @@ function authChanged(session,force=false){
  const next=session?session.user.id:null;
  if(authReady&&next===sessionUser&&!force)return;
  authReady=true;sessionUser=next;
+ document.body.classList.remove('auth-pending');
+ document.body.classList.toggle('signed-in',!!session);
+ $('barberHeaderTag').textContent=session?'Barber dashboard':'Barber entrance';
  hide('auth',!!session);hide('app',!session);
  $('app').classList.toggle('hidden',!session);
  if(!session){clearPrivate();msg('');return;}
@@ -194,7 +202,7 @@ $('loginForm').addEventListener('submit',async e=>{
  const full_name=$('signupName').value.trim(),phone=$('signupPhone').value.trim();
  if(!full_name||!phone)throw new Error('Enter your name and phone number.');
  if(password.length<6)throw new Error('Enter a password of at least 6 characters.');
- const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone},emailRedirectTo:new URL('./',location.href).href}});
+ const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone,account_type:'barber'},emailRedirectTo:new URL('./',location.href).href}});
  if(error)throw error;
  if(!data.session){
  $('authMsg').textContent='Account created. Check your email and tap the confirmation link. Then return to this Barber page, log in, and fill in your application.';
@@ -310,6 +318,7 @@ function resetPasswordVisibility(){
      if(el)el.classList.toggle('hidden',!visible);
    }
    document.getElementById('roleNav').classList.toggle('owner-visible',visible);
+   document.body.classList.toggle('signed-in-owner',visible);
  }
  function checkOwner(session){
    const user=session?session.user.id:null;

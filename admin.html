@@ -383,6 +383,7 @@ function bookingHTML(b){
  h+=detail('Services',(b.services||[]).map(s=>s.name+' ('+naira(s.price_ngn)+')').join(', '),true);
  h+=detail('Location',home?'Home service':'At the shop');
  h+=detail('Assigned barber',b.barber_name||'Not assigned');
+ if(b.status==='completed'&&b.barber_id&&b.customer_rating)h+=detail('Customer rating',b.customer_rating,true);
  if(home){h+=detail('Area',b.customer_area)+detail('Address',b.address);}
  if(b.notes)h+=detail('Customer notes',b.notes,true);
  h+='</div>';
@@ -525,6 +526,20 @@ function updateNavigation(){
  document.querySelectorAll('[data-payment-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.paymentFilter===paymentFilter)));
 document.querySelectorAll('[data-customer-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.customerFilter===customerFilter)));
 }
+async function attachOwnerRatings(data){
+ const completed=(data.bookings||[]).filter(b=>b.status==='completed'&&b.barber_id);
+ if(!completed.length)return;
+ try{
+   const {data:ratings,error}=await sb.from('barber_ratings').select('booking_id,barber_id,rating').in('booking_id',completed.map(b=>b.id));
+   if(error)throw error;
+   for(const b of completed){
+     const r=(ratings||[]).find(x=>x.booking_id===b.id&&x.barber_id===b.barber_id);
+     b.customer_rating=r?(r.rating==='good'?'Good':'Bad'):'Not rated yet';
+   }
+ }catch(e){
+   for(const b of completed)b.customer_rating='Could not load rating';
+ }
+}
 async function load(success=''){
  const user=sessionUser,v=++version;
  if(!user)return;
@@ -537,6 +552,8 @@ async function load(success=''){
    fetchPayments(),
    rpc('admin_registrations')
  ]);
+ if(user!==sessionUser||v!==version)return;
+ await attachOwnerRatings(data);
  if(user!==sessionUser||v!==version)return;
  if(offset>0&&offset>=data.booking_count){offset=Math.max(0,Math.floor((data.booking_count-1)/30)*30);return load(success);}
  dashboard=data;payments=paymentData;registrations=extra.registrations||[];unseenCount=Number(extra.unseen_bookings||0);render();msg(success,success?'ok':'');

@@ -115,6 +115,32 @@ nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
 @media(max-width:350px){.customer-tabs button{font-size:11px}.shop-actions{grid-template-columns:1fr}}
 #customerBook .tot.big{font-size:17px}
 #customerBook .tot.big span:last-child{white-space:nowrap}
+.booking-rating{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);color:var(--text)}
+.rating-title{font-size:15px;font-weight:650;line-height:1.4;margin:0 0 10px}
+.booking-rating .rating-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.booking-rating .rating-options button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:0;padding:10px;border:1px solid #514630;border-radius:10px;background:#191815;color:var(--text);font-size:15px;font-weight:600}
+.booking-rating .rating-options button svg{width:20px;height:20px;flex:none}
+.booking-rating .rating-options button.good-option svg{color:var(--ok)}
+.booking-rating .rating-options button.bad-option svg{color:var(--bad)}
+.booking-rating .rating-options button.selected.good-option{background:#14251b;border-color:var(--ok)}
+.booking-rating .rating-options button.selected.bad-option{background:#2a1816;border-color:var(--bad)}
+.rating-note{margin:9px 0 0;color:var(--mute);font-size:12px;line-height:1.5}
+.rating-saved{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rating-saved .rating-title{margin:0}
+.rating-value.good{color:var(--ok)}.rating-value.bad{color:var(--bad)}
+.booking-rating .rating-secondary{width:auto;min-height:44px;margin:0;padding:6px 10px;background:transparent;border:1px solid var(--line);color:var(--gold);font-size:13px;font-weight:500}
+.booking-rating .rating-cancel{margin-top:8px}
+.booking-rating:focus{outline:none}
+.booking-rating button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rating-feedback{margin:8px 0 0;font-size:13px}
+.directory-rating{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.directory-rating .good{color:var(--ok);font-weight:600}
+.directory-rating .bad{color:var(--bad);font-weight:600}
+body.signed-in:not(.signed-in-owner) #roleNav,
+body.signed-in:not(.signed-in-owner) #allEntrances,
+body.signed-in:not(.signed-in-owner) #welcome,
+body.signed-in:not(.signed-in-owner) a.back-home{display:none!important}
+body.auth-pending #roleNav,body.auth-pending a.back-home{display:none!important}
 </style>
 </head>
 <body>
@@ -152,6 +178,12 @@ nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
 <div id="authMsg" class="msg"></div>
 </section>
 
+<section id="accountCheckNotice" class="card hidden" role="status">
+<h2>Could not open your dashboard</h2>
+<p class="small">Please check your connection and try again.</p>
+<button type="button" id="accountCheckRetry">Try again</button>
+<button type="button" class="secondary" id="accountCheckLogout">Log out</button>
+</section>
 <section id="app" class="hidden">
 <div class="card customer-intro">
 <p class="customer-kicker">Customer dashboard</p>
@@ -233,7 +265,7 @@ nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
 <button type="button" class="link" id="refreshBarbers">Refresh barbers</button>
 <div id="directoryList"></div></div></div>
 <div id="customerBookings" role="tabpanel" aria-labelledby="ctBookings" class="hidden">
-<div class="card"><h2>My bookings</h2>
+<div class="card"><h2>My bookings</h2><p class="small" style="margin:0">After a booking is completed, you can rate your barber as Good or Bad here.</p>
 <div class="booking-tools"><select id="customerBookingFilter" aria-label="Filter my bookings"><option value="all">All bookings</option><option value="upcoming">Upcoming bookings</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="closed">Rejected or cancelled</option></select><button type="button" class="secondary" id="refreshMine">Refresh</button></div><div id="mineMsg" class="msg" role="status"></div><div id="mine" class="small">Loading...</div></div>
 </div>
 <div id="customerShop" role="tabpanel" aria-labelledby="ctShop" class="hidden">
@@ -261,6 +293,9 @@ const loc=()=>document.querySelector('input[name=loc]:checked').value;
 let services=[],homeFee=5000,registering=false;
 let pricesReady=false,customerBookings=[],barbersFailed=false,submittingBooking=false;
 let barbers=[],selectedBarber='',currentUser=null,loadVersion=0;
+let myRatings={},ratingsReady=false,ratingApproved=false,ratingsFailed=false;
+let ratingSummaries=null,summaryVersion=0,mineVersion=0;
+const ratingSaving=new Set(),ratingEditing=new Set(),ratingFeedback=new Map();
 const normalizeArea=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const sameArea=(a,b)=>{
  const x=normalizeArea(a),y=normalizeArea(b);
@@ -301,12 +336,19 @@ $('logout').onclick=()=>sb.auth.signOut();
 
 let customerSelected=(()=>{const q=new URLSearchParams(location.search);return q.get('as')==='customer'||q.get('register')==='1';})();
 let authInitialized=false;
+let ownerRoutedUser=null,accountCheckPending=false,routingSession=null;
+function hideCustomerForCheck(session){
+ routingSession=session;
+ accountCheckPending=true;
+}
 let forceWelcome=new URLSearchParams(location.search).get('choose')==='1';
 function show(session){
   const next=session?session.user.id:null;
   if(next!==currentUser){
     loadVersion++;
     selectedBarber='';services=[];barbers=[];customerBookings=[];pricesReady=false;submittingBooking=false;
+    myRatings={};ratingsReady=false;ratingApproved=false;ratingsFailed=false;ratingSummaries=null;
+    summaryVersion++;mineVersion++;ratingSaving.clear();ratingEditing.clear();ratingFeedback.clear();
     $('directoryList').replaceChildren();
     $('customerUpcoming').textContent='0';$('customerPending').textContent='0';$('customerBarbers').textContent='0';
     $('mineMsg').textContent='';$('bookMsg').textContent='';
@@ -321,13 +363,18 @@ function show(session){
     window.resetPasswordVisibility();
   }
   currentUser=next;
+  if(ownerRoutedUser!==next)ownerRoutedUser=null;
+  if(!next){accountCheckPending=false;routingSession=null;}
   authInitialized=true;
-  const welcoming=forceWelcome||(!session&&!customerSelected);
+  document.body.classList.toggle('signed-in',!!session);
+  if(!session||ownerRoutedUser)$('accountCheckNotice').classList.add('hidden');
+  const welcoming=(!session&&(forceWelcome||!customerSelected));
+  if(session&&!ownerRoutedUser)hideCustomerForCheck(session);
   $('welcome').classList.toggle('hidden',!welcoming);
   $('roleNav').classList.toggle('hidden',welcoming);
   $('allEntrances').classList.toggle('hidden',welcoming);
   $('auth').classList.toggle('hidden',welcoming||!customerSelected||!!session);
-  $('app').classList.toggle('hidden',welcoming||!session);
+  $('app').classList.toggle('hidden',welcoming||!session||accountCheckPending);
   if(session){$('who').textContent=session.user.email;setTimeout(loadData,0)}
 }
 if(new URLSearchParams(location.search).get('register')==='1')$('authSwap').click();
@@ -338,9 +385,10 @@ $('chooseCustomer').onclick=()=>{
  $('roleNav').classList.remove('hidden');
  $('allEntrances').classList.remove('hidden');
  $('auth').classList.toggle('hidden',!!currentUser);
- $('app').classList.toggle('hidden',!currentUser);
+ $('app').classList.toggle('hidden',!currentUser||accountCheckPending);
 };
 $('allEntrances').onclick=()=>{
+ if(currentUser&&!document.body.classList.contains('signed-in-owner'))return;
  customerSelected=false;
  forceWelcome=true;
  $('welcome').classList.remove('hidden');
@@ -354,8 +402,43 @@ sb.auth.onAuthStateChange((_e,session)=>show(session));
 sb.auth.getSession().then(({data})=>show(data.session));
 
 /* ---------- Load services, barbers, fee ---------- */
+async function checkAccountPage(user){
+  $('accountCheckNotice').classList.add('hidden');
+  try{
+    const [admin,application]=await Promise.all([sb.rpc('is_admin'),sb.rpc('my_barber_application')]);
+    if(user!==currentUser)return false;
+    if(admin.error||application.error||!application.data)throw new Error('Could not check account');
+    const isOwner=admin.data===true;
+    const metadata=routingSession&&routingSession.user&&routingSession.user.user_metadata;
+    const barberAccount=application.data.exists===true||application.data.role==='barber'||
+      (metadata&&metadata.account_type==='barber');
+    if(!isOwner&&barberAccount){
+      $('app').classList.add('hidden');
+      location.replace('barber.html');
+      return false;
+    }
+    ownerRoutedUser=user;
+    accountCheckPending=false;
+    $('app').classList.remove('hidden');
+    return true;
+  }catch(e){
+    if(user===currentUser&&ownerRoutedUser!==user){
+      $('app').classList.add('hidden');
+      $('accountCheckNotice').classList.remove('hidden');
+    }
+    return false;
+  }
+}
+$('accountCheckRetry').onclick=()=>loadData();
+$('accountCheckLogout').onclick=()=>sb.auth.signOut();
+
 async function loadData(){
   const version=++loadVersion,user=currentUser;
+  if(!user)return;
+  if(ownerRoutedUser!==user){
+    const allowed=await checkAccountPage(user);
+    if(!allowed||version!==loadVersion||user!==currentUser)return;
+  }
   const [s,b,f,admin]=await Promise.all([
     sb.from('services').select('id,name,price_ngn').order('sort_order'),
     sb.from('barbers').select('id,display_name,city,bio').eq('status','approved').order('display_name'),
@@ -379,7 +462,7 @@ async function loadData(){
   $('areaSuggestions').innerHTML=areas.map(a=>`<button type="button" class="secondary" data-area="${esc(a)}">${esc(a)}</button>`).join('');
   $('homeFee').textContent='+ '+naira(homeFee);
   $('when').min=new Date(Date.now()+60*60*1000).toISOString().slice(0,16);
-  totals();renderBarbers();renderDirectory();loadMine();
+  totals();renderBarbers();renderDirectory();loadMine();loadRatingSummary();
   if(!pricesReady)msg($('bookMsg'),'Could not load the current prices. Please refresh before booking.','bad');
 }
 
@@ -407,7 +490,7 @@ function renderDirectory(){
  $('directoryList').innerHTML=list.map(b=>{
  const initials=String(b.display_name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
  return '<article class="directory-card"><div class="directory-head"><div class="directory-avatar" aria-hidden="true">'+esc(initials)+'</div><div><h3>'+esc(b.display_name)+'</h3><p>'+esc(b.city||'Area not listed')+'</p></div></div>'
- +'<span class="approved-tag">Approved barber</span>'+(b.bio?'<p>'+esc(b.bio)+'</p>':'')
+ +'<span class="approved-tag">Approved barber</span>'+ratingSummaryHTML(b.id)+(b.bio?'<p>'+esc(b.bio)+'</p>':'')
  +'<button type="button" class="secondary" data-book-barber="'+esc(b.id)+'">Book '+esc(b.display_name)+'</button></article>';
  }).join('');
 }
@@ -549,14 +632,128 @@ $('submit').onclick=async()=>{
 async function loadMine(){
   const user=currentUser;
   if(!user)return;
+  const version=++mineVersion;
   try{
-    const {data,error}=await sb.rpc('my_bookings');
-    if(user!==currentUser)return;
+    const ratingRequest=Promise.resolve().then(()=>sb.rpc('my_barber_ratings')).catch(error=>({data:null,error}));
+    const [{data,error},ratings]=await Promise.all([sb.rpc('my_bookings'),ratingRequest]);
+    if(user!==currentUser||version!==mineVersion)return;
     if(error)throw error;
     customerBookings=data||[];
+    ratingsFailed=!!ratings.error||!ratings.data;
+    ratingsReady=!ratingsFailed;
+    myRatings={};
+    if(ratingsReady){
+      ratingApproved=ratings.data.approved===true;
+      for(const r of ratings.data.ratings||[])myRatings[r.booking_id]=r;
+    }else ratingApproved=false;
     renderMine();
-  }catch(e){if(user===currentUser){customerBookings=[];renderMine();$('mine').textContent='Could not load your bookings. Please try again.';}}
+  }catch(e){if(user===currentUser&&version===mineVersion){customerBookings=[];renderMine();$('mine').textContent='Could not load your bookings. Please try again.';}}
 }
+
+/* ---------- Barber ratings ---------- */
+function ratingSummaryHTML(id){
+ if(!ratingSummaries)return '';
+ const r=ratingSummaries[id];
+ if(!r)return '';
+ const good=Number(r.good)||0,bad=Number(r.bad)||0;
+ if(!good&&!bad)return '<div class="directory-rating">No customer ratings yet</div>';
+ return '<div class="directory-rating"><span class="good">'+good+' Good</span><span class="bad">'+bad+' Bad</span><span>from completed bookings</span></div>';
+}
+async function loadRatingSummary(){
+ const user=currentUser,version=++summaryVersion;
+ if(!user)return;
+ try{
+   const {data,error}=await sb.rpc('barber_rating_summary');
+   if(user!==currentUser||version!==summaryVersion)return;
+   if(error)throw error;
+   ratingSummaries=Object.fromEntries((data||[]).map(r=>[r.barber_id,r]));
+ }catch(e){
+   if(user!==currentUser||version!==summaryVersion)return;
+   ratingSummaries=null;
+ }
+ renderDirectory();
+}
+function thumbIcon(down=false){
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(down?' style="transform:rotate(180deg)"':'')+'><path d="M7 10v11H4V10h3Z"/><path d="M7 10l5-7a2 2 0 0 1 2 2l-1 5h5a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 16.6 21H7"/></svg>';
+}
+function bookingRatingHTML(b){
+ if(b.status!=='completed'||!b.barber_id)return '';
+ const id=String(b.id),name=b.barber_name||'your barber';
+ const saved=myRatings[id]&&myRatings[id].barber_id===b.barber_id?myRatings[id]:null;
+ const saving=ratingSaving.has(id),editing=ratingEditing.has(id);
+ let h='<section class="booking-rating" tabindex="-1" data-rating-section="'+esc(id)+'" aria-label="Rate '+esc(name)+'">';
+ if(ratingsFailed){
+   return h+'<p class="rating-title">Rate '+esc(name)+'</p><p class="rating-note">Could not load your rating.</p><button type="button" class="rating-secondary rating-cancel" data-rating-retry>Try again</button></section>';
+ }
+ if(!ratingsReady)return '';
+ if(saved&&(!editing||!ratingApproved)){
+   h+='<div class="rating-saved"><div class="rating-title">Your rating: <span class="rating-value '+(saved.rating==='good'?'good':'bad')+'">'+(saved.rating==='good'?'Good':'Bad')+'</span></div>'
+     +(ratingApproved?'<button type="button" class="rating-secondary" data-rating-edit="'+esc(id)+'">Change rating</button>':'')+'</div>';
+ }else if(ratingApproved){
+   h+='<div class="rating-title">'+(saved?'Change your rating for ':'How was your service with ')+esc(name)+(saved?'': '?')+'</div>'
+     +'<div class="rating-options" role="group" aria-label="Rate '+esc(name)+'">'
+     +['good','bad'].map(value=>'<button type="button" class="'+value+'-option'+(saved&&saved.rating===value?' selected':'')+'" data-rate="'+esc(id)+'" data-value="'+value+'" aria-pressed="'+String(!!saved&&saved.rating===value)+'"'+(saving?' disabled':'')+'>'+thumbIcon(value==='bad')+'<span>'+(value==='good'?'Good':'Bad')+'</span></button>').join('')
+     +'</div>';
+   if(saved)h+='<button type="button" class="rating-secondary rating-cancel" data-rating-cancel="'+esc(id)+'"'+(saving?' disabled':'')+'>Cancel</button>';
+   h+='<p class="rating-note">The owner can see your rating. Other customers see only the total number of Good and Bad ratings.</p>';
+ }else return '';
+ if(saving)h+='<p class="rating-feedback" role="status">Saving your rating...</p>';
+ else if(ratingFeedback.has(id)){
+   const f=ratingFeedback.get(id);
+   h+='<p class="rating-feedback '+(f.error?'bad':'ok')+'" role="status">'+esc(f.text)+'</p>';
+ }
+ return h+'</section>';
+}
+function updateRatingCard(id,focus=false){
+ const el=[...document.querySelectorAll('[data-rating-section]')].find(x=>x.dataset.ratingSection===String(id));
+ const b=customerBookings.find(x=>String(x.id)===String(id));
+ if(!el||!b)return;
+ el.outerHTML=bookingRatingHTML(b);
+ if(focus){
+   const next=[...document.querySelectorAll('[data-rating-section]')].find(x=>x.dataset.ratingSection===String(id));
+   if(next)next.focus({preventScroll:true});
+ }
+}
+$('mine').addEventListener('click',async e=>{
+ const user=currentUser;
+ if(!user)return;
+ if(e.target.closest('[data-rating-retry]')){await loadMine();return;}
+ const edit=e.target.closest('[data-rating-edit]');
+ if(edit){
+   const id=edit.dataset.ratingEdit;
+   ratingFeedback.delete(id);ratingEditing.add(id);updateRatingCard(id,true);return;
+ }
+ const cancel=e.target.closest('[data-rating-cancel]');
+ if(cancel){
+   const id=cancel.dataset.ratingCancel;
+   if(ratingSaving.has(id))return;
+   ratingFeedback.delete(id);ratingEditing.delete(id);updateRatingCard(id,true);return;
+ }
+ const button=e.target.closest('[data-rate]');
+ if(!button||button.disabled)return;
+ const id=button.dataset.rate,value=button.dataset.value;
+ const b=customerBookings.find(x=>String(x.id)===id);
+ if(!b||b.status!=='completed'||!b.barber_id||!ratingApproved||!['good','bad'].includes(value)||ratingSaving.has(id))return;
+ ratingSaving.add(id);ratingFeedback.delete(id);updateRatingCard(id);
+ try{
+   const {data,error}=await sb.rpc('rate_completed_booking',{p_booking_id:b.id,p_barber_id:b.barber_id,p_rating:value});
+   if(user!==currentUser)return;
+   if(error)throw error;
+   if(!data||data.booking_id!==b.id||data.rating!==value)throw new Error('Could not confirm that your rating was saved. Refresh your bookings.');
+   // Ignore any older refresh that could overwrite this saved rating.
+   mineVersion++;
+   myRatings[id]=data;
+   ratingEditing.delete(id);
+   ratingFeedback.set(id,{text:'Thank you. Your rating has been saved.',error:false});
+   loadRatingSummary();
+ }catch(err){
+   if(user!==currentUser)return;
+   ratingFeedback.set(id,{text:err.message||'Could not save your rating. Please try again.',error:true});
+ }
+ ratingSaving.delete(id);
+ updateRatingCard(id,true);
+});
+
 function renderMine(){
   const data=customerBookings;
   const upcoming=b=>['pending','confirmed'].includes(b.status)&&new Date(b.starts_at).getTime()>=Date.now();
@@ -592,7 +789,7 @@ function renderMine(){
       +'<div class="small detail">'+(home?'Home service':'Visit the shop')+(b.customer_area?' · '+esc(b.customer_area):'')+'</div>'
       +'<div class="small detail">Barber: '+esc(b.barber_name||'To be assigned')+'</div>'
       +transport
-      +'<div class="tot" style="margin-top:10px"><b>'+naira(total)+(home&&!hasTransport?' + any extra transport':'')+'</b><span>Payment: '+esc(b.payment_status)+'</span></div></article>';
+      +'<div class="tot" style="margin-top:10px"><b>'+naira(total)+(home&&!hasTransport?' + any extra transport':'')+'</b><span>Payment: '+esc(b.payment_status)+'</span></div>'+bookingRatingHTML(b)+'</article>';
   }).join('');
 }
 $('customerBookingFilter').addEventListener('change',renderMine);
@@ -645,6 +842,7 @@ function resetPasswordVisibility(){
      if(el)el.classList.toggle('hidden',!visible);
    }
    document.getElementById('roleNav').classList.toggle('owner-visible',visible);
+   document.body.classList.toggle('signed-in-owner',visible);
  }
  function checkOwner(session){
    const user=session?session.user.id:null;
@@ -697,7 +895,7 @@ function resetPasswordVisibility(){
  }
  sb.auth.onAuthStateChange((_e,session)=>changed(session));
  sb.auth.getSession().then(({data})=>changed(data.session));
- $('registrationRefresh').onclick=checkRegistration;
+ $('registrationRefresh').onclick=async()=>{await checkRegistration();if(user&&user===currentUser){loadMine();loadRatingSummary();}};
  // Keep the submit button consistent if an existing booking submission ends.
 })();
 </script>
