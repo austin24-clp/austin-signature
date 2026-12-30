@@ -141,6 +141,24 @@ body.signed-in:not(.signed-in-owner) #allEntrances,
 body.signed-in:not(.signed-in-owner) #welcome,
 body.signed-in:not(.signed-in-owner) a.back-home{display:none!important}
 body.auth-pending #roleNav,body.auth-pending a.back-home{display:none!important}
+.payment-options{display:grid;gap:10px;margin:12px 0}
+#app .payment-option{display:flex;align-items:flex-start;gap:12px;margin:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#101010;color:var(--text);cursor:pointer;min-height:64px}
+#app .payment-option:has(input:checked){border-color:var(--gold);background:#211c12}
+#app .payment-option:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+#app .payment-option input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0}
+.payment-option strong{display:block;font-size:16px;font-weight:600}
+.payment-option small{display:block;margin-top:3px;color:var(--mute);font-size:13px;line-height:1.45}
+#reviewPayment{text-align:right}
+.bank-details{margin:12px 0;padding:14px;border:1px solid #665536;border-radius:12px;background:#1b1811;color:var(--text);overflow-wrap:anywhere}
+.bank-title{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px}
+.bank-details dl{margin:0}
+.bank-details dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.bank-details dt{color:var(--mute);flex:none}
+.bank-details dd{margin:0;text-align:right;font-weight:600}
+.bank-details .bank-number{font-size:17px;letter-spacing:.04em;user-select:all}
+.bank-details .copy-account{margin:12px 0 0;min-height:44px;padding:8px 12px;font-size:14px}
+.bank-details .copy-status{margin-top:4px}
+.bank-details .copy-status:empty{display:none}
 </style>
 </head>
 <body>
@@ -235,8 +253,13 @@ body.auth-pending #roleNav,body.auth-pending a.back-home{display:none!important}
 
 <div class="card"><h2>4. Date and time</h2><input id="when" type="datetime-local" aria-label="Date and time"><p class="small">Enter the time in West Africa Time (WAT), as used in Port Harcourt.</p></div>
 
-<div class="card"><h2>5. Payment</h2>
-<div class="row"><label><input type="radio" name="pay" value="after_service" checked> Pay after service</label></div><p class="small">Pay at the shop or during your home-service appointment.</p>
+<div class="card" id="paymentCard"><h2>5. Payment method</h2>
+<p class="small" style="margin:0">Choose how you would like to pay for this booking.</p>
+<div class="payment-options" role="radiogroup" aria-label="Payment method">
+<label class="payment-option"><input type="radio" name="pay" value="transfer" required><span><strong>Pay by transfer</strong><small>Transfer directly to our bank account.</small></span></label>
+<label class="payment-option"><input type="radio" name="pay" value="after_service" required><span><strong>Pay after service</strong><small>Pay at the shop or during your home-service appointment.</small></span></label>
+</div>
+<div id="bankDetails" class="hidden" aria-live="polite"></div>
 
 <label for="notes">Notes (optional)</label><textarea id="notes" rows="2"></textarea></div>
 
@@ -246,13 +269,14 @@ body.auth-pending #roleNav,body.auth-pending a.back-home{display:none!important}
 <div class="tot"><span class="small">Location</span><span id="reviewLocation">Visit the shop</span></div>
 <div class="tot"><span class="small">Barber</span><span id="reviewBarber">Any available barber</span></div>
 <div class="tot"><span class="small">Date and time</span><span id="reviewTime">Not selected</span></div>
+<div class="tot"><span class="small">Payment method</span><span id="reviewPayment">Not selected</span></div>
 </div>
 <div class="tot"><span>Services</span><span id="tSvc">₦0</span></div>
 <div class="tot hidden" id="tHomeRow"><span>Home-service fee</span><span id="tHome">₦0</span></div>
 <div class="tot hidden" id="tTrRow"><span>Extra transport</span><span class="small">Confirmed later</span></div>
 <div class="tot big"><span id="tLabel">Total</span><span id="tAll">₦0</span></div>
 <p id="transportExplanation" class="transport-note hidden">This is the known total. If you are farther away, Austin Signature will agree any extra transport charge with you before accepting your booking.</p>
-<p class="small">Payment: pay after service</p>
+<p id="reviewPaymentNote" class="small hidden">Austin Signature will mark this booking as paid after confirming receipt of your transfer.</p>
 <button id="submit">Submit booking</button>
 <div id="bookMsg" class="msg"></div></div>
 
@@ -352,6 +376,8 @@ function show(session){
     $('directoryList').replaceChildren();
     $('customerUpcoming').textContent='0';$('customerPending').textContent='0';$('customerBarbers').textContent='0';
     $('mineMsg').textContent='';$('bookMsg').textContent='';
+    document.querySelectorAll('input[name=pay]').forEach(input=>input.checked=false);
+    if($('reviewPayment'))renderPaymentChoice();
     customerTab('book',false);
     $('services').replaceChildren();$('barberOptions').replaceChildren();$('mine').replaceChildren();
 
@@ -580,6 +606,11 @@ $('submit').onclick=async()=>{
   if(!when||isNaN(when.getTime())||when.getTime()<=Date.now()){fail('Choose a date and time in the future.');return;}
   if(loc()==='home'&&$('area').value.trim().length<2){fail('Enter your area or city for home service.');return;}
   if(loc()==='home'&&!$('addr').value.trim()){fail('Enter your address for home service.');return;}
+  if(!['transfer','after_service'].includes(document.querySelector('input[name=pay]:checked')?.value)){
+    fail('Choose Pay by transfer or Pay after service.');
+    $('paymentCard').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
   const expected=services.filter(s=>ids.includes(s.id)).reduce((a,s)=>a+Number(s.price_ngn),0)+(loc()==='home'?homeFee:0);
   const args={
     p_service_ids:ids,
@@ -588,7 +619,7 @@ $('submit').onclick=async()=>{
     p_location_type:loc(),
     p_address:loc()==='home'?$('addr').value.trim():null,
     p_starts_at:when.toISOString(),
-    p_payment_method:'after_service',
+    p_payment_method:document.querySelector('input[name=pay]:checked')?.value,
     p_notes:$('notes').value.trim()||null,
     p_expected_total:expected
   };
@@ -624,9 +655,51 @@ $('submit').onclick=async()=>{
   $('customerBookingFilter').value='all';
   await loadMine();
   if(user!==currentUser)return;
-  msg($('mineMsg'),'Booking request sent. It is pending until Austin Signature confirms it.','ok');
+  document.querySelectorAll('input[name=pay]').forEach(input=>input.checked=false);
+  renderPaymentChoice();
+  msg($('mineMsg'),'Booking request sent. It is pending until Austin Signature confirms it.'+(args.p_payment_method==='transfer'?' Transfer details are shown on your booking.':''),'ok');
   customerTab('bookings');
 };
+
+/* ---------- Payment method ---------- */
+function paymentMethodLabel(value){
+ return ({transfer:'Pay by transfer',after_service:'Pay after service',online:'Online payment'})[value]||'Not recorded';
+}
+function bankDetailsHTML(b=null){
+ const home=b?b.location_type==='home':loc()==='home';
+ const extra=home&&(!b||!b.transport_confirmed)?'<p class="small" style="margin:8px 0 0">For home service, confirm any extra transport charge with Austin Signature before transferring.</p>':'';
+ return '<div class="bank-details"><div class="bank-title">Bank transfer details</div><dl>'
+ +'<div><dt>Account name</dt><dd>Ogbonna Augustine</dd></div>'
+ +'<div><dt>Account number</dt><dd class="bank-number">9049448675</dd></div>'
+ +'<div><dt>Bank</dt><dd>Moniepoint MFB</dd></div></dl>'
+ +'<button type="button" class="secondary copy-account" data-copy-account>Copy account number</button>'
+ +'<div class="small copy-status" role="status"></div>'
+ +'<p class="small" style="margin:8px 0 0">Your booking remains unpaid until Austin Signature confirms that the payment was received.</p>'
+ +extra+'</div>';
+}
+function renderPaymentChoice(){
+ const value=document.querySelector('input[name=pay]:checked')?.value;
+ $('bankDetails').innerHTML=currentUser&&value==='transfer'?bankDetailsHTML():'';
+ $('bankDetails').classList.toggle('hidden',!(currentUser&&value==='transfer'));
+ $('reviewPayment').textContent=value?paymentMethodLabel(value):'Not selected';
+ $('reviewPaymentNote').classList.toggle('hidden',value!=='transfer');
+}
+document.querySelectorAll('input[name=pay]').forEach(input=>input.addEventListener('change',()=>{
+ renderPaymentChoice();
+ if($('bookMsg').textContent==='Choose Pay by transfer or Pay after service.')msg($('bookMsg'),'');
+}));
+document.querySelectorAll('input[name=loc]').forEach(input=>input.addEventListener('change',renderPaymentChoice));
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-copy-account]');
+ if(!button)return;
+ const status=button.parentElement.querySelector('.copy-status');
+ try{
+   await navigator.clipboard.writeText('9049448675');
+   status.textContent='Account number copied.';
+ }catch(err){
+   status.textContent='Could not copy. Please select the account number above.';
+ }
+});
 
 /* ---------- My bookings ---------- */
 async function loadMine(){
@@ -789,6 +862,8 @@ function renderMine(){
       +'<div class="small detail">'+(home?'Home service':'Visit the shop')+(b.customer_area?' · '+esc(b.customer_area):'')+'</div>'
       +'<div class="small detail">Barber: '+esc(b.barber_name||'To be assigned')+'</div>'
       +transport
+      +'<div class="small detail">Payment method: '+esc(paymentMethodLabel(b.payment_method))+'</div>'
+      +(b.payment_method==='transfer'&&b.payment_status==='unpaid'&&!['rejected','cancelled'].includes(b.status)?bankDetailsHTML(b):'')
       +'<div class="tot" style="margin-top:10px"><b>'+naira(total)+(home&&!hasTransport?' + any extra transport':'')+'</b><span>Payment: '+esc(b.payment_status)+'</span></div>'+bookingRatingHTML(b)+'</article>';
   }).join('');
 }

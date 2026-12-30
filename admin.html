@@ -255,7 +255,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 </section>
 
 <section id="paymentsPanel" class="hidden">
-<div class="section-head"><div><h2>Payments</h2><p class="small">Record payments received after service. Customers pay at the shop or during home service.</p></div></div>
+<div class="section-head"><div><h2>Payments</h2><p class="small">Check the payment method chosen for each booking. Record a transfer only after verifying that the money was received.</p></div></div>
 <div class="payment-summary" id="paymentSummary"></div>
 <div class="filters" id="paymentFilters">
 <button type="button" data-payment-filter="unpaid" aria-pressed="true">Unpaid</button>
@@ -335,6 +335,7 @@ function sameArea(a,b){
  const x=norm(a),y=norm(b);
  return !!x&&!!y&&(x===y||(!!x.split(',')[0].trim()&&x.split(',')[0].trim()===y.split(',')[0].trim()));
 }
+const paymentMethodLabel=v=>({transfer:'Pay by transfer',after_service:'Pay after service',online:'Online payment'})[v]||'Not recorded';
 const totalOf=b=>Number(b.services_total_ngn||0)+Number(b.home_fee_ngn||0)+(b.location_type==='home'?Number(b.transport_fee_ngn||0):0);
 const label=s=>({pending:'Pending',confirmed:'Confirmed',completed:'Completed',rejected:'Rejected',cancelled:'Cancelled',approved:'Approved',suspended:'Suspended',paid:'Paid',unpaid:'Unpaid',refunded:'Refunded',declined:'Declined'}[s]||s||'');
 const badge=s=>'<span class="badge '+esc(s)+'">'+esc(label(s))+'</span>';
@@ -355,7 +356,7 @@ async function fetchPayments(){
  const size=500;
  for(let from=0;;from+=size){
    const {data,error}=await sb.from('bookings')
-    .select('id,customer_id,barber_id,location_type,starts_at,status,payment_status,services_total_ngn,home_fee_ngn,transport_fee_ngn,transport_confirmed,booking_items(price_ngn,services(name)),profiles!bookings_customer_id_fkey(full_name,phone)')
+    .select('id,customer_id,barber_id,location_type,starts_at,status,payment_status,payment_method,services_total_ngn,home_fee_ngn,transport_fee_ngn,transport_confirmed,booking_items(price_ngn,services(name)),profiles!bookings_customer_id_fkey(full_name,phone)')
     .in('status',['confirmed','completed'])
     .order('starts_at',{ascending:false}).order('id',{ascending:true})
     .range(from,from+size-1);
@@ -393,6 +394,7 @@ function bookingHTML(b){
  h+='<div class="tot"><span>Transport</span><span>'+(b.transport_fee_ngn==null?'Not entered':naira(b.transport_fee_ngn)+(b.transport_confirmed?' · Confirmed':' · Not confirmed'))+'</span></div>';
  }
  h+='<div class="tot big"><span>'+(home&&b.transport_fee_ngn==null?'Total before transport':'Total')+'</span><span>'+naira(totalOf(b))+'</span></div>';
+ h+='<div class="tot small"><span>Payment method</span><span>'+esc(paymentMethodLabel(b.payment_method))+'</span></div>';
  h+='<div class="tot small"><span>Booking #'+esc(b.id.slice(0,8))+'</span><span>Payment: '+esc(label(b.payment_status))+'</span></div></div>';
 
  if(active&&b.barber_id&&b.barber_status!=='approved')h+='<div class="warning">The assigned barber is no longer approved. Assign another approved barber.</div>';
@@ -444,13 +446,14 @@ function paymentHTML(b){
  h+=contacts(b.customer_phone);
  h+='<div class="details">'+detail('Services',(b.services||[]).map(s=>s.name).join(', '),true)
  +detail('Location',b.location_type==='home'?'Home service':'At the shop')
- +detail('Barber',br?br.name:'Not assigned')+'</div>';
+ +detail('Barber',br?br.name:'Not assigned')+detail('Payment method',paymentMethodLabel(b.payment_method),true)+'</div>';
  h+='<div class="price-box"><div class="tot"><span>Services</span><span>'+naira(b.services_total_ngn)+'</span></div>';
  if(b.location_type==='home')h+='<div class="tot"><span>Home-service fee</span><span>'+naira(b.home_fee_ngn)+'</span></div><div class="tot"><span>Transport</span><span>'+naira(b.transport_fee_ngn)+'</span></div>';
  h+='<div class="tot big"><span>Total</span><span>'+naira(totalOf(b))+'</span></div></div>';
  if(b.payment_status==='unpaid'){
    if(b.status==='completed')h+=action(b,'paid','Mark as paid');
    else h+='<p class="small">Payment can be recorded after you mark this service completed in Bookings.</p>';
+   if(b.payment_method==='transfer')h+='<p class="small">Customer chose bank transfer. Mark as paid only after verifying receipt.</p>';
  }else if(b.payment_status==='paid')h+='<p class="small" style="color:var(--ok)">Full payment recorded.</p>';
  return h+'</article>';
 }
