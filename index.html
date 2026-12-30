@@ -105,6 +105,11 @@ nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
 
 <section id="app" class="hidden">
 <div class="card"><div class="tot"><span id="who" class="small"></span><button class="link" id="logout" style="width:auto;margin:0">Log out</button></div></div>
+<div id="registrationNotice" class="card hidden" role="status">
+<h2 id="registrationTitle"></h2>
+<p id="registrationText" class="small"></p>
+<button type="button" id="registrationRefresh" class="secondary">Check approval status</button>
+</div>
 
 <div class="card"><h2>1. Choose services</h2><div id="services" class="small">Loading...</div></div>
 
@@ -185,7 +190,7 @@ $('authBtn').onclick=async()=>{
       if(!full_name||!phone){msg($('authMsg'),'Enter your name and phone number.','bad');return}
       const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone},emailRedirectTo:location.origin+location.pathname}});
       if(error)throw error;
-      if(!data.session)msg($('authMsg'),'Account created. Check your email, tap the confirm link, then log in.','ok');
+      if(!data.session)msg($('authMsg'),'Account created. Check your email, tap the confirm link, then log in. Austin Signature will review your customer account before you can book.','ok');
     }else{
       const {error}=await sb.auth.signInWithPassword({email,password});
       if(error)throw error;
@@ -444,6 +449,44 @@ function resetPasswordVisibility(){
  }
  sb.auth.onAuthStateChange((_event,session)=>checkOwner(session));
  sb.auth.getSession().then(({data})=>checkOwner(data.session)).catch(()=>setOwner(false));
+})();
+</script>
+<script>
+(function(){
+ let version=0, user=null;
+ async function checkRegistration(){
+   const v=++version,u=user;
+   if(!u){$('registrationNotice').classList.add('hidden');return;}
+   try{
+     const {data,error}=await sb.rpc('my_customer_registration');
+     if(v!==version||u!==user)return;
+     if(error)throw error;
+     const status=data&&data.status;
+     const approved=status==='approved';
+     $('registrationNotice').classList.toggle('hidden',approved);
+     $('submit').disabled=!approved;
+     $('registrationTitle').textContent=status==='declined'?'Customer registration declined':'Waiting for owner approval';
+     $('registrationText').textContent=status==='declined'
+       ?'You cannot create new bookings. Contact Austin Signature for more information. Your existing bookings are still shown below.'
+       :'Your account has been created. Austin Signature needs to approve your customer registration before you can send a booking request.';
+   }catch(e){
+     if(v!==version||u!==user)return;
+     $('registrationNotice').classList.remove('hidden');
+     $('registrationTitle').textContent='Could not check account approval';
+     $('registrationText').textContent='Please refresh to check your account status.';
+   }
+ }
+ function changed(session){
+   user=session?session.user.id:null;
+   version++;
+   $('registrationNotice').classList.add('hidden');
+   $('submit').disabled=false;
+   setTimeout(checkRegistration,0);
+ }
+ sb.auth.onAuthStateChange((_e,session)=>changed(session));
+ sb.auth.getSession().then(({data})=>changed(data.session));
+ $('registrationRefresh').onclick=checkRegistration;
+ // Keep the submit button consistent if an existing booking submission ends.
 })();
 </script>
 </body>

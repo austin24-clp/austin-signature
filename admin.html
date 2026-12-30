@@ -106,7 +106,7 @@ main{max-width:960px;padding:16px 14px 48px}
 .stat b{display:block;font-size:30px;line-height:1.1;color:var(--gold);margin-bottom:8px}
 .stat strong{display:block;font-size:14px;line-height:1.3}
 .stat span{display:block;color:var(--mute);font-size:12px;font-weight:400;margin-top:4px;line-height:1.3}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;background:#171717;border:1px solid #302d26;border-radius:13px;margin:18px 0 12px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;background:#171717;border:1px solid #302d26;border-radius:13px;margin:18px 0 12px}
 .tabs button{margin:0;min-height:46px;padding:8px 4px;font-size:14px;border-radius:9px}
 .tabs button[aria-pressed=false]{border:0;background:transparent;color:#c5bda9}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px}
@@ -168,6 +168,16 @@ button,a{-webkit-tap-highlight-color:transparent}
  .details{grid-template-columns:1fr}
 }
 
+
+@media(min-width:760px){.overview{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:400px){.tabs button{font-size:12px;padding:8px 1px}}
+.booking-head .statuses{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.review-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:10px 12px;border-radius:10px;background:#211c12;font-size:13px;color:#efd08b}
+.review-line.seen{background:#131b16;color:#a8d7b9}
+.review-line button{width:auto;flex:none;margin:0;min-height:44px;padding:7px 11px;font-size:12px}
+.badge.declined{color:#ef968c;border-color:#633a36;background:#2a1917}
+.customer-search{margin-bottom:8px}
+@media(min-width:760px){#customerList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}#customerList>.card{margin:0}}
 </style>
 </head>
 <body>
@@ -199,6 +209,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <div class="overview" id="stats"></div>
 <div class="tabs" role="group" aria-label="Dashboard sections">
 <button type="button" id="tabBookings" data-tab="bookings" aria-pressed="true">Bookings</button>
+<button type="button" id="tabCustomers" data-tab="customers" aria-pressed="false">Customers</button>
 <button type="button" id="tabBarbers" data-tab="barbers" aria-pressed="false">Barbers</button>
 <button type="button" id="tabPayments" data-tab="payments" aria-pressed="false">Payments</button>
 </div>
@@ -208,12 +219,28 @@ button,a{-webkit-tap-highlight-color:transparent}
 <div class="filter-box"><label for="filter">Show bookings</label>
 <select id="filter">
 <option value="all">All bookings</option><option value="pending">Waiting for confirmation</option>
+<option value="unseen">Not yet seen</option>
 <option value="confirmed">Confirmed</option><option value="unpaid">Confirmed or completed, unpaid</option>
 <option value="completed">Completed</option><option value="closed">Rejected or cancelled</option>
 </select></div>
 <div id="bookings"></div>
 <div class="actions" id="bookingPager"><button type="button" class="secondary" id="prev">Previous</button><button type="button" class="secondary" id="next">Next</button></div>
 <p id="pageInfo" class="small" style="text-align:center"></p>
+</section>
+
+<section id="customersPanel" class="hidden">
+<div class="section-head"><div><h2>Customer registrations</h2><p class="small">Approve new customers before they can send a booking request.</p></div></div>
+<label class="customer-search" for="customerSearch">Search customers</label>
+<input id="customerSearch" class="customer-search" type="search" placeholder="Name, phone or email" autocomplete="off">
+<div class="filters" id="customerFilters">
+<button type="button" data-customer-filter="pending" aria-pressed="true">Waiting</button>
+<button type="button" data-customer-filter="approved" aria-pressed="false">Approved</button>
+<button type="button" data-customer-filter="declined" aria-pressed="false">Declined</button>
+<button type="button" data-customer-filter="all" aria-pressed="false">All</button>
+</div>
+<div id="customerList"></div>
+<div class="actions hidden" id="customerPager"><button type="button" class="secondary" id="customerPrev">Previous</button><button type="button" class="secondary" id="customerNext">Next</button></div>
+<p id="customerPageInfo" class="small" style="text-align:center"></p>
 </section>
 
 <section id="barbersPanel" class="hidden">
@@ -293,13 +320,14 @@ function start(){
 }
 
 
+let registrations=[],unseenCount=0,customerFilter='pending',customerOffset=0;
 let dashboard={bookings:[],barbers:[],booking_count:0,counts:{}},payments=[],offset=0,payOffset=0,version=0,busy=false;
 let activeTab='bookings',barberFilter='all',paymentFilter='unpaid';
 function clearPrivate(){
  version++;
  hide('owner');
- for(const id of ['stats','bookings','barberList','pageInfo','payments','paymentSummary','payPageInfo'])$(id).replaceChildren();
- dashboard={bookings:[],barbers:[],booking_count:0,counts:{}};payments=[];
+ for(const id of ['stats','bookings','barberList','pageInfo','payments','paymentSummary','payPageInfo','customerList','customerPageInfo','customerSearch'])$(id).replaceChildren();
+ dashboard={bookings:[],barbers:[],booking_count:0,counts:{}};payments=[];registrations=[];unseenCount=0;customerOffset=0;$('customerSearch').value='';
  offset=0;payOffset=0;
 }
 const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
@@ -308,7 +336,7 @@ function sameArea(a,b){
  return !!x&&!!y&&(x===y||(!!x.split(',')[0].trim()&&x.split(',')[0].trim()===y.split(',')[0].trim()));
 }
 const totalOf=b=>Number(b.services_total_ngn||0)+Number(b.home_fee_ngn||0)+(b.location_type==='home'?Number(b.transport_fee_ngn||0):0);
-const label=s=>({pending:'Pending',confirmed:'Confirmed',completed:'Completed',rejected:'Rejected',cancelled:'Cancelled',approved:'Approved',suspended:'Suspended',paid:'Paid',unpaid:'Unpaid',refunded:'Refunded'}[s]||s||'');
+const label=s=>({pending:'Pending',confirmed:'Confirmed',completed:'Completed',rejected:'Rejected',cancelled:'Cancelled',approved:'Approved',suspended:'Suspended',paid:'Paid',unpaid:'Unpaid',refunded:'Refunded',declined:'Declined'}[s]||s||'');
 const badge=s=>'<span class="badge '+esc(s)+'">'+esc(label(s))+'</span>';
 function detail(k,v,full=false){return '<div class="detail-item '+(full?'full':'')+'"><span class="key">'+esc(k)+'</span><div class="value">'+esc(v||'—')+'</div></div>';}
 function contacts(p){
@@ -346,7 +374,10 @@ function bookingHTML(b){
  const active=b.status==='pending'||b.status==='confirmed';
  const approved=dashboard.barbers.filter(x=>x.status==='approved').slice();
  if(home)approved.sort((x,y)=>Number(sameArea(y.area,b.customer_area))-Number(sameArea(x.area,b.customer_area)));
- let h='<article class="card" data-card="'+esc(b.id)+'"><div class="booking-head"><div><h3>'+esc(b.customer_name||'Customer')+'</h3><p>'+esc(date(b.starts_at))+'</p></div>'+badge(b.status)+'</div>';
+ let h='<article class="card" data-card="'+esc(b.id)+'"><div class="booking-head"><div><h3>'+esc(b.customer_name||'Customer')+'</h3><p>'+esc(date(b.starts_at))+'</p></div><div class="statuses">'+badge(b.status)+'</div></div>';
+ h+='<div class="review-line '+(b.owner_seen_at?'seen':'')+'"><span>'+(b.owner_seen_at
+   ?'Seen by owner · '+esc(date(b.owner_seen_at))+(b.status==='pending'?'<br>Still waiting for your confirmation.':'')
+   :'New booking · Not seen yet')+'</span>'+(!b.owner_seen_at?action(b,'seen','Mark as seen','secondary'):'')+'</div>';
  h+=contacts(b.customer_phone);
  h+='<div class="details">';
  h+=detail('Services',(b.services||[]).map(s=>s.name+' ('+naira(s.price_ngn)+')').join(', '),true);
@@ -399,6 +430,7 @@ function barberHTML(b){
  let h='<article class="card"><div class="booking-head"><div class="person"><div class="avatar" aria-hidden="true">'+esc(initials)+'</div><div><h3>'+esc(b.name)+'</h3><p>'+esc(b.area||'Area not provided')+'</p></div></div>'+badge(b.status)+'</div>';
  h+=contacts(b.phone);
  h+=detail('About this barber',b.bio||'No bio provided',true);
+ if(b.status!=='approved')h+='<p class="small">Approving this barber also approves their pending customer registration, so they can make bookings.</p>';
  const buttons=[];
  if(b.status!=='approved')buttons.push('<button type="button" data-barber="'+esc(b.id)+'" data-status="approved">'+(b.status==='suspended'?'Approve again':'Approve barber')+'</button>');
  if(b.status!=='suspended')buttons.push('<button type="button" class="danger" data-barber="'+esc(b.id)+'" data-status="suspended">'+(b.status==='pending'?'Decline application':'Suspend barber')+'</button>');
@@ -430,6 +462,8 @@ function render(){
  const stat=(target,n,title,sub)=>'<button type="button" class="stat" data-go="'+target+'"><b>'+esc(n)+'</b><strong>'+title+'</strong><span>'+sub+'</span></button>';
  $('stats').innerHTML=
  stat('pending',Number(c.pending||0),'Pending bookings','Waiting for confirmation')+
+ stat('customers',registrations.filter(r=>r.status==='pending').length,'Customer registrations','Waiting for approval')+
+ stat('unseen',unseenCount,'New bookings','Not yet seen by you')+
  stat('confirmed',Number(c.confirmed||0),'Confirmed bookings','Accepted appointments')+
  stat('barbers',Number(c.applications||0),'Barber applications','Waiting for approval')+
  stat('payments',unpaid.length,'Unpaid payments',naira(unpaidSum)+' outstanding');
@@ -458,13 +492,38 @@ function render(){
  $('payPrev').disabled=payOffset===0;
  $('payNext').disabled=payOffset+30>=list.length;
  $('payPageInfo').textContent=list.length>30?(payOffset+1)+'–'+Math.min(payOffset+30,list.length)+' of '+list.length:'';
+ renderCustomers();
  updateNavigation();
 }
+function renderCustomers(){
+ const q=norm($('customerSearch').value);
+ const list=registrations.filter(r=>(customerFilter==='all'||r.status===customerFilter)&&(!q||norm([r.name,r.phone,r.email].filter(Boolean).join(' ')).includes(q)));
+ if(customerOffset>=list.length)customerOffset=Math.max(0,Math.floor((list.length-1)/30)*30);
+ $('customerList').innerHTML=list.length?list.slice(customerOffset,customerOffset+30).map(r=>{
+ let h='<article class="card" data-customer-card="'+esc(r.id)+'"><div class="booking-head"><div><h3>'+esc(r.name||'Customer')+'</h3><p>Registered '+esc(date(r.created_at))+'</p></div>'+badge(r.status)+'</div>';
+ h+=contacts(r.phone);
+ h+='<div class="details">'+detail('Email',r.email,true)+detail('Bookings',String(r.booking_count||0));
+ if(r.barber_status)h+=detail('Barber profile',label(r.barber_status));
+ h+='</div>';
+ if(r.existing_account)h+='<p class="small">Existing account. Access was preserved.</p>';
+ const button=(status,text,cls)=>'<button type="button" class="'+cls+'" data-customer="'+esc(r.id)+'" data-review="'+status+'">'+text+'</button>';
+ const buttons=[];
+ if(r.status!=='approved')buttons.push(button('approved',r.status==='declined'?'Approve again':'Approve customer',''));
+ if(r.status==='pending')buttons.push(button('declined','Decline registration','danger'));
+ if(r.status==='approved')buttons.push(button('declined','Suspend customer','danger'));
+ return h+(buttons.length?'<div class="actions">'+buttons.join('')+'</div>':'')+'</article>';
+ }).join(''):'<div class="card empty">No customer registrations in this list.</div>';
+ hide('customerPager',list.length<=30);
+ $('customerPrev').disabled=customerOffset===0;
+ $('customerNext').disabled=customerOffset+30>=list.length;
+ $('customerPageInfo').textContent=list.length>30?(customerOffset+1)+'–'+Math.min(customerOffset+30,list.length)+' of '+list.length:'';
+}
 function updateNavigation(){
- for(const [name,id] of [['bookings','bookingsPanel'],['barbers','barbersPanel'],['payments','paymentsPanel']])hide(id,activeTab!==name);
+ for(const [name,id] of [['bookings','bookingsPanel'],['customers','customersPanel'],['barbers','barbersPanel'],['payments','paymentsPanel']])hide(id,activeTab!==name);
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===activeTab)));
  document.querySelectorAll('[data-barber-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.barberFilter===barberFilter)));
  document.querySelectorAll('[data-payment-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.paymentFilter===paymentFilter)));
+document.querySelectorAll('[data-customer-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.customerFilter===customerFilter)));
 }
 async function load(success=''){
  const user=sessionUser,v=++version;
@@ -473,13 +532,14 @@ async function load(success=''){
  const admin=await rpc('is_admin');
  if(user!==sessionUser||v!==version)return;
  if(admin!==true){clearPrivate();msg('Only the owner can use this page.','bad');return;}
- const [data,paymentData]=await Promise.all([
+ const [data,paymentData,extra]=await Promise.all([
    rpc('admin_dashboard',{p_filter:$('filter').value,p_offset:offset}),
-   fetchPayments()
+   fetchPayments(),
+   rpc('admin_registrations')
  ]);
  if(user!==sessionUser||v!==version)return;
  if(offset>0&&offset>=data.booking_count){offset=Math.max(0,Math.floor((data.booking_count-1)/30)*30);return load(success);}
- dashboard=data;payments=paymentData;render();msg(success,success?'ok':'');
+ dashboard=data;payments=paymentData;registrations=extra.registrations||[];unseenCount=Number(extra.unseen_bookings||0);render();msg(success,success?'ok':'');
  }catch(e){
    if(user===sessionUser&&v===version){clearPrivate();msg(errorText(e)+' Use Refresh to try again.','bad');addRetry();}
  }
@@ -500,6 +560,8 @@ $('stats').addEventListener('click',e=>{
  const b=e.target.closest('[data-go]');
  if(!b||busy)return;
  const go=b.dataset.go;
+ if(go==='customers'){activeTab='customers';customerFilter='pending';customerOffset=0;$('customerSearch').value='';render();}
+ if(go==='unseen'){activeTab='bookings';updateNavigation();changeFilter('unseen');}
  if(go==='pending'||go==='confirmed'){activeTab='bookings';updateNavigation();changeFilter(go);}
  if(go==='barbers'){activeTab='barbers';barberFilter='pending';render();}
  if(go==='payments'){activeTab='payments';paymentFilter='unpaid';payOffset=0;render();}
@@ -552,6 +614,10 @@ async function handleAction(e){
  const b=source.find(x=>x.id===button.dataset.booking);
  if(!b)return;
  const card=button.closest('[data-card]'),kind=button.dataset.action;
+ if(kind==='seen'){
+   await run('admin_mark_bookings_seen',{p_booking_ids:[b.id]},'Booking marked as seen. Marking it seen does not confirm the booking.');
+   return;
+ }
  const args={p_booking_id:b.id,p_action:kind,p_expected:{
  status:b.status,barber_id:b.barber_id,transport_fee_ngn:b.transport_fee_ngn,
  transport_confirmed:b.transport_confirmed,payment_status:b.payment_status
@@ -601,6 +667,21 @@ $('barberList').addEventListener('click',async e=>{
  const status=button.dataset.status;
  if(status==='suspended'&&!confirm('This barber will no longer be available for new bookings. Existing bookings will remain; reassign any active ones if needed. Continue?'))return;
  await run('admin_set_barber_status',{p_barber_id:button.dataset.barber,p_status:status},status==='approved'?'Barber approved.':'Barber suspended.');
+});
+
+$('customerFilters').addEventListener('click',e=>{
+ const b=e.target.closest('[data-customer-filter]');if(!b||busy)return;
+ customerFilter=b.dataset.customerFilter;customerOffset=0;renderCustomers();updateNavigation();
+});
+$('customerSearch').addEventListener('input',()=>{customerOffset=0;renderCustomers();});
+$('customerPrev').onclick=()=>{if(!busy){customerOffset=Math.max(0,customerOffset-30);renderCustomers();}};
+$('customerNext').onclick=()=>{if(!busy){customerOffset+=30;renderCustomers();}};
+$('customerList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-customer]');if(!b||busy)return;
+ const r=registrations.find(x=>x.id===b.dataset.customer);if(!r)return;
+ const status=b.dataset.review;
+ if(status==='declined'&&!confirm((r.status==='pending'?'Decline this customer registration?':'Suspend this customer?')+' They will not be able to create new bookings. Existing bookings will remain.'))return;
+ await run('admin_review_customer',{p_profile_id:r.id,p_status:status,p_expected_status:r.status},status==='approved'?'Customer approved.':'Customer registration declined or suspended.');
 });
 start();
 </script>
