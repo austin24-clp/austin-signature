@@ -81,6 +81,15 @@ nav.role-nav a[aria-current=page]{background:var(--gold);border-color:var(--gold
 .password-toggle{width:48px;min-width:48px;min-height:48px;flex:none;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold);background:#0f0f0f;color:var(--gold);border-radius:10px;touch-action:manipulation}
 .password-toggle svg{width:24px;height:24px;display:block}
 nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
+.shop-info{padding:14px;margin:12px 0 0;background:#0f0f0e;border:1px solid var(--line);border-radius:12px}
+.shop-name{font-weight:700;color:#e4c77f;margin-bottom:5px}
+.shop-info address{font-style:normal;line-height:1.5;overflow-wrap:anywhere}
+.shop-info>p{margin:6px 0 0}
+.shop-hours{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;font-size:13px}
+.shop-hours div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.shop-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:12px}
+.shop-button{display:flex;justify-content:center;align-items:center;min-height:44px;padding:8px;border:1px solid #665536;border-radius:10px;text-decoration:none;text-align:center;font-size:13px;font-weight:600}
+.shop-button.primary{background:var(--gold);border-color:var(--gold);color:#111}
 </style>
 </head>
 <body>
@@ -126,6 +135,13 @@ nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
 <div class="card hidden" id="jobsCard"><h2>My assigned bookings</h2><div id="jobs"></div></div>
 <button class="link" id="refresh" onclick="load()">Refresh</button>
 </section>
+<section class="card" id="barberShopLocation"><h2>Our shop location</h2><div class="shop-info">
+<div class="shop-name">Austin Signature</div>
+<address>12 Farm Rd, Rumunduru, Port Harcourt 500102, Rivers State, Nigeria</address>
+<p class="small">Landmark: King and Kings Estate, beside Portable Bar and Carwash.</p>
+<div class="shop-hours"><div><span>Monday – Saturday</span><span>8:00 AM – 9:00 PM</span></div><div><span>Sunday</span><span>2:00 PM – 8:00 PM</span></div></div>
+<div class="shop-actions"><a class="shop-button primary" href="https://www.google.com/maps/search/?api=1&amp;query=12%20Farm%20Rd%2C%20Rumunduru%2C%20Port%20Harcourt%20500102%2C%20Rivers%20State%2C%20Nigeria" target="_blank" rel="noopener noreferrer">Open in Google Maps</a><a class="shop-button" href="tel:+2349049448675">Call the shop</a></div>
+</div></section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 const sb=supabase.createClient('https://rgapjfujhmyjdgjcbnzh.supabase.co','sb_publishable_FwSdG-vB4Gc6eVeDvTYeNw_ByWG-sPk');

@@ -66,6 +66,55 @@ nav.role-nav a[aria-current=page]{background:var(--gold);border-color:var(--gold
 .password-toggle{width:48px;min-width:48px;min-height:48px;flex:none;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold);background:#0f0f0f;color:var(--gold);border-radius:10px;touch-action:manipulation}
 .password-toggle svg{width:24px;height:24px;display:block}
 nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
+
+:root{--bg:#0b0b0b;--card:#151515;--line:#302e28;--gold:#c9a24b;--text:#f5f2eb;--mute:#b4ac9e;--bad:#ed8076;--ok:#7dd3a5}
+.card{border-radius:16px;padding:17px}
+#app .customer-intro{padding:18px;background:linear-gradient(135deg,#282013,#141310 75%);border-color:#554326}
+.customer-kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:0 0 6px}
+#app .customer-intro h2{font-size:25px;line-height:1.2;color:var(--text);margin:0 0 7px}
+.customer-intro p{overflow-wrap:anywhere}
+.customer-account{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.customer-account button{width:auto;margin:0;padding:7px 12px;min-height:44px;flex:none}
+.customer-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.customer-stats button{margin:0;padding:11px 5px;background:#12110e;border:1px solid #463b27;color:var(--text);font-size:12px;font-weight:500;line-height:1.3;min-height:64px}
+.customer-stats b{display:block;color:#e4c77f;font-size:22px;margin-bottom:2px}
+.customer-tabs{position:sticky;top:0;z-index:8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;background:#171717;border:1px solid var(--line);border-radius:13px;margin:14px 0}
+.customer-tabs button{margin:0;min-height:46px;padding:6px 2px;background:transparent;color:#c8c0b1;font-size:12px;border-radius:9px}
+.customer-tabs button[aria-selected=true]{background:var(--gold);color:#111}
+#app .row{align-items:center;min-height:50px}
+#app .row input[type=checkbox],#app .row input[type=radio]{width:20px;height:20px;flex:none}
+.shop-info{padding:14px;margin:12px 0 0;background:#0f0f0e;border:1px solid var(--line);border-radius:12px}
+.shop-name{font-weight:700;color:#e4c77f;margin-bottom:5px}
+.shop-info address{font-style:normal;line-height:1.5;overflow-wrap:anywhere}
+.shop-info>p{margin:6px 0 0}
+.shop-hours{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;font-size:13px}
+.shop-hours div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.shop-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:12px}
+.shop-button{display:flex;justify-content:center;align-items:center;min-height:44px;padding:8px;border:1px solid #665536;border-radius:10px;text-decoration:none;text-align:center;font-size:13px;font-weight:600}
+.shop-button.primary{background:var(--gold);border-color:var(--gold);color:#111}
+.directory-card{padding:15px;border:1px solid var(--line);border-radius:13px;margin:12px 0;background:#101010}
+.directory-head{display:flex;align-items:center;gap:11px}
+.directory-avatar{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#302615;color:#e4c77f;border:1px solid #665536;font-weight:700}
+.directory-head h3{font-size:16px;margin:0;overflow-wrap:anywhere}
+.directory-head p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+.directory-card>p{font-size:14px;overflow-wrap:anywhere}
+.approved-tag{display:inline-block;font-size:11px;color:var(--ok);background:#14251b;border:1px solid #315844;border-radius:20px;padding:3px 8px;margin-top:10px}
+.empty-customer{padding:22px 12px;text-align:center;color:var(--mute);font-size:14px;line-height:1.5}
+.review-booking{background:#0f0f0e;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:13px;font-size:14px;overflow-wrap:anywhere}
+.review-booking .tot{align-items:flex-start}
+.review-booking .tot span:last-child{text-align:right;overflow-wrap:anywhere}
+.customer-booking{padding:15px;margin:12px 0 0;border:1px solid var(--line);border-radius:13px;background:#101010;overflow-wrap:anywhere}
+.customer-booking .badge{text-transform:capitalize;flex:none}
+.customer-booking .badge.pending{color:#efd08b;border-color:#69552d}
+.customer-booking .badge.confirmed,.customer-booking .badge.completed{color:var(--ok);border-color:#315844}
+.customer-booking .badge.rejected,.customer-booking .badge.cancelled{color:var(--bad);border-color:#633a36}
+.booking-tools{display:flex;gap:8px;align-items:center;margin:12px 0}
+.booking-tools button{width:auto;margin:0;padding:8px 11px;min-height:44px;flex:none;font-size:13px}
+#app input[type=datetime-local]{font-size:16px;min-width:0}
+.transport-note{font-size:13px;color:#dfc995;line-height:1.5;margin:8px 0}
+@media(max-width:350px){.customer-tabs button{font-size:11px}.shop-actions{grid-template-columns:1fr}}
+#customerBook .tot.big{font-size:17px}
+#customerBook .tot.big span:last-child{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -104,18 +153,41 @@ nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
 </section>
 
 <section id="app" class="hidden">
-<div class="card"><div class="tot"><span id="who" class="small"></span><button class="link" id="logout" style="width:auto;margin:0">Log out</button></div></div>
+<div class="card customer-intro">
+<p class="customer-kicker">Customer dashboard</p>
+<h2>Your next visit starts here</h2>
+<p class="small" style="margin:0">Choose your services, pick a barber, and visit the shop or book home service.</p>
+<div class="customer-account"><span id="who" class="small" style="overflow-wrap:anywhere"></span><button class="secondary" id="logout">Log out</button></div>
+<div class="customer-stats">
+<button type="button" data-customer-go="bookings"><b id="customerUpcoming">0</b>Upcoming</button>
+<button type="button" data-customer-go="pending"><b id="customerPending">0</b>Pending</button>
+<button type="button" data-customer-go="barbers"><b id="customerBarbers">0</b>Approved barbers</button>
+</div></div>
 <div id="registrationNotice" class="card hidden" role="status">
 <h2 id="registrationTitle"></h2>
 <p id="registrationText" class="small"></p>
 <button type="button" id="registrationRefresh" class="secondary">Check approval status</button>
 </div>
 
-<div class="card"><h2>1. Choose services</h2><div id="services" class="small">Loading...</div></div>
+<div class="customer-tabs" role="tablist" aria-label="Customer dashboard">
+<button type="button" role="tab" id="ctBook" aria-controls="customerBook" aria-selected="true" data-customer-tab="book">Book</button>
+<button type="button" role="tab" id="ctBarbers" aria-controls="customerBarberPanel" aria-selected="false" data-customer-tab="barbers">Barbers</button>
+<button type="button" role="tab" id="ctBookings" aria-controls="customerBookings" aria-selected="false" data-customer-tab="bookings">Bookings</button>
+<button type="button" role="tab" id="ctShop" aria-controls="customerShop" aria-selected="false" data-customer-tab="shop">Shop</button>
+</div>
+<div id="customerBook" role="tabpanel" aria-labelledby="ctBook">
+<div class="card"><h2>1. Choose services</h2><p class="small">Official prices from Austin Signature. You can choose more than one service.</p><div id="services" class="small">Loading...</div></div>
 
 <div class="card"><h2>2. Where?</h2>
 <div class="row"><label><input type="radio" name="loc" value="shop" checked> Visit the shop</label></div>
 <div class="row"><label><input type="radio" name="loc" value="home"> Home service</label><span class="p" id="homeFee"></span></div>
+<div id="shopBookingLocation"><div class="shop-info compact">
+<div class="shop-name">Austin Signature</div>
+<address>12 Farm Rd, Rumunduru, Port Harcourt 500102, Rivers State, Nigeria</address>
+<p class="small">Landmark: King and Kings Estate, beside Portable Bar and Carwash.</p>
+<div class="shop-hours"><div><span>Monday – Saturday</span><span>8:00 AM – 9:00 PM</span></div><div><span>Sunday</span><span>2:00 PM – 8:00 PM</span></div></div>
+<div class="shop-actions"><a class="shop-button primary" href="https://www.google.com/maps/search/?api=1&amp;query=12%20Farm%20Rd%2C%20Rumunduru%2C%20Port%20Harcourt%20500102%2C%20Rivers%20State%2C%20Nigeria" target="_blank" rel="noopener noreferrer">Open in Google Maps</a><a class="shop-button" href="tel:+2349049448675">Call the shop</a></div>
+</div></div>
 <div id="addrBox" class="hidden">
 <label for="area">Your area or city</label><input id="area" maxlength="80" placeholder="Enter your area or city" autocomplete="address-level3">
 <div id="areaSuggestions" class="areas"></div>
@@ -129,23 +201,49 @@ nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
 <div id="barberOptions" role="radiogroup" aria-label="Choose a barber"></div>
 <div id="barberMsg" class="msg"></div></div>
 
-<div class="card"><h2>4. Date and time</h2><input id="when" type="datetime-local" aria-label="Date and time"></div>
+<div class="card"><h2>4. Date and time</h2><input id="when" type="datetime-local" aria-label="Date and time"><p class="small">Enter the time in West Africa Time (WAT), as used in Port Harcourt.</p></div>
 
 <div class="card"><h2>5. Payment</h2>
-<div class="row"><label><input type="radio" name="pay" value="after_service" checked> Pay after service</label></div>
-<div class="row"><label><input type="radio" name="pay" value="online" disabled> Pay online</label><span class="small">Coming soon</span></div>
+<div class="row"><label><input type="radio" name="pay" value="after_service" checked> Pay after service</label></div><p class="small">Pay at the shop or during your home-service appointment.</p>
+
 <label for="notes">Notes (optional)</label><textarea id="notes" rows="2"></textarea></div>
 
-<div class="card"><h2>Your total</h2>
+<div class="card"><h2>6. Review your booking</h2>
+<div class="review-booking">
+<div class="tot"><span class="small">Services</span><span id="reviewServices">None selected</span></div>
+<div class="tot"><span class="small">Location</span><span id="reviewLocation">Visit the shop</span></div>
+<div class="tot"><span class="small">Barber</span><span id="reviewBarber">Any available barber</span></div>
+<div class="tot"><span class="small">Date and time</span><span id="reviewTime">Not selected</span></div>
+</div>
 <div class="tot"><span>Services</span><span id="tSvc">₦0</span></div>
 <div class="tot hidden" id="tHomeRow"><span>Home-service fee</span><span id="tHome">₦0</span></div>
-<div class="tot hidden" id="tTrRow"><span>Transport</span><span class="small">To be confirmed with you</span></div>
+<div class="tot hidden" id="tTrRow"><span>Extra transport</span><span class="small">Confirmed later</span></div>
 <div class="tot big"><span id="tLabel">Total</span><span id="tAll">₦0</span></div>
+<p id="transportExplanation" class="transport-note hidden">This is the known total. If you are farther away, Austin Signature will agree any extra transport charge with you before accepting your booking.</p>
+<p class="small">Payment: pay after service</p>
 <button id="submit">Submit booking</button>
 <div id="bookMsg" class="msg"></div></div>
 
+</div>
+<div id="customerBarberPanel" role="tabpanel" aria-labelledby="ctBarbers" class="hidden">
+<div class="card"><h2>Our approved barbers</h2>
+<p class="small">Barbers approved to work with Austin Signature. Appointment availability depends on the time you choose.</p>
+<label for="directoryArea">Find a barber by area or name</label>
+<input id="directoryArea" type="search" placeholder="Enter an area or barber's name" autocomplete="off">
+<button type="button" class="link" id="refreshBarbers">Refresh barbers</button>
+<div id="directoryList"></div></div></div>
+<div id="customerBookings" role="tabpanel" aria-labelledby="ctBookings" class="hidden">
 <div class="card"><h2>My bookings</h2>
-<button type="button" class="link" id="refreshMine" style="margin-top:0">Refresh bookings</button><div id="mine" class="small">Loading...</div><div id="mineMsg" class="msg" role="status"></div></div>
+<div class="booking-tools"><select id="customerBookingFilter" aria-label="Filter my bookings"><option value="all">All bookings</option><option value="upcoming">Upcoming bookings</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="closed">Rejected or cancelled</option></select><button type="button" class="secondary" id="refreshMine">Refresh</button></div><div id="mineMsg" class="msg" role="status"></div><div id="mine" class="small">Loading...</div></div>
+</div>
+<div id="customerShop" role="tabpanel" aria-labelledby="ctShop" class="hidden">
+<div class="card"><h2>Visit our shop</h2><p class="small">Find Austin Signature for your appointment.</p><div class="shop-info">
+<div class="shop-name">Austin Signature</div>
+<address>12 Farm Rd, Rumunduru, Port Harcourt 500102, Rivers State, Nigeria</address>
+<p class="small">Landmark: King and Kings Estate, beside Portable Bar and Carwash.</p>
+<div class="shop-hours"><div><span>Monday – Saturday</span><span>8:00 AM – 9:00 PM</span></div><div><span>Sunday</span><span>2:00 PM – 8:00 PM</span></div></div>
+<div class="shop-actions"><a class="shop-button primary" href="https://www.google.com/maps/search/?api=1&amp;query=12%20Farm%20Rd%2C%20Rumunduru%2C%20Port%20Harcourt%20500102%2C%20Rivers%20State%2C%20Nigeria" target="_blank" rel="noopener noreferrer">Open in Google Maps</a><a class="shop-button" href="tel:+2349049448675">Call the shop</a></div>
+</div></div></div>
 </section>
 </main>
 
@@ -161,6 +259,7 @@ const msg=(el,t,c)=>{el.textContent=t;el.className='msg '+(c||'')};
 const chosen=()=>[...document.querySelectorAll('#services input:checked')].map(i=>i.value);
 const loc=()=>document.querySelector('input[name=loc]:checked').value;
 let services=[],homeFee=5000,registering=false;
+let pricesReady=false,customerBookings=[],barbersFailed=false,submittingBooking=false;
 let barbers=[],selectedBarber='',currentUser=null,loadVersion=0;
 const normalizeArea=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const sameArea=(a,b)=>{
@@ -207,7 +306,11 @@ function show(session){
   const next=session?session.user.id:null;
   if(next!==currentUser){
     loadVersion++;
-    selectedBarber='';services=[];barbers=[];
+    selectedBarber='';services=[];barbers=[];customerBookings=[];pricesReady=false;submittingBooking=false;
+    $('directoryList').replaceChildren();
+    $('customerUpcoming').textContent='0';$('customerPending').textContent='0';$('customerBarbers').textContent='0';
+    $('mineMsg').textContent='';$('bookMsg').textContent='';
+    customerTab('book',false);
     $('services').replaceChildren();$('barberOptions').replaceChildren();$('mine').replaceChildren();
 
   }
@@ -261,21 +364,23 @@ async function loadData(){
   ]);
   if(version!==loadVersion||user!==currentUser||!currentUser)return;
 
-  if(s.error){$('services').textContent='Could not load services. Please refresh.';return}
+  pricesReady=!s.error&&!f.error&&!!f.data;
+  if(s.error){$('services').textContent='Could not load services. Please refresh.';barbers=[];barbersFailed=!!b.error;renderDirectory();return}
   const previous=new Set(chosen());
   services=s.data||[];
-  if(f.data)homeFee=f.data.value_ngn;
+  if(f.data)homeFee=Number(f.data.value_ngn);
   $('services').className='';
   $('services').innerHTML=services.map(x=>`<div class="row ${previous.has(x.id)?'on':''}"><label><input type="checkbox" value="${esc(x.id)}" ${previous.has(x.id)?'checked':''}> ${esc(x.name)}</label><span class="p">${naira(x.price_ngn)}</span></div>`).join('');
   barbers=b.error?[]:(b.data||[]);
+  barbersFailed=!!b.error;
   if(selectedBarber&&!barbers.some(x=>x.id===selectedBarber))selectedBarber='';
   msg($('barberMsg'),b.error?'Could not load barbers. Please refresh the page.':'','bad');
   const areas=[...new Set(barbers.map(x=>(x.city||'').trim()).filter(Boolean))];
   $('areaSuggestions').innerHTML=areas.map(a=>`<button type="button" class="secondary" data-area="${esc(a)}">${esc(a)}</button>`).join('');
   $('homeFee').textContent='+ '+naira(homeFee);
-  const d=new Date(Date.now()-new Date().getTimezoneOffset()*60000);
-  $('when').min=d.toISOString().slice(0,16);
-  totals();renderBarbers();loadMine();
+  $('when').min=new Date(Date.now()+60*60*1000).toISOString().slice(0,16);
+  totals();renderBarbers();renderDirectory();loadMine();
+  if(!pricesReady)msg($('bookMsg'),'Could not load the current prices. Please refresh before booking.','bad');
 }
 
 function renderBarbers(){
@@ -292,9 +397,46 @@ function renderBarbers(){
  <p class="small detail">${esc(b.city||'Area not listed')}</p>
  ${b.bio?`<p class="small detail">${esc(b.bio)}</p>`:''}</div>`).join('');
 }
+function renderDirectory(){
+ const q=$('directoryArea').value.trim().toLowerCase();
+ $('customerBarbers').textContent=barbersFailed?'—':String(barbers.length);
+ if(barbersFailed){$('directoryList').innerHTML='<div class="empty-customer">Could not load barbers. Tap Refresh barbers to try again.</div>';return;}
+ if(!barbers.length){$('directoryList').innerHTML='<div class="empty-customer"><p><b>No approved barbers yet</b></p><p>There are currently no approved barbers listed. You can still send a booking request, and Austin Signature will arrange your appointment.</p></div>';return;}
+ const list=barbers.filter(b=>!q||[b.display_name,b.city,b.bio].some(v=>String(v||'').toLowerCase().includes(q))||sameArea(q,b.city));
+ if(!list.length){$('directoryList').innerHTML='<div class="empty-customer">No approved barbers match your search. Clear the search to see all approved barbers.</div>';return;}
+ $('directoryList').innerHTML=list.map(b=>{
+ const initials=String(b.display_name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+ return '<article class="directory-card"><div class="directory-head"><div class="directory-avatar" aria-hidden="true">'+esc(initials)+'</div><div><h3>'+esc(b.display_name)+'</h3><p>'+esc(b.city||'Area not listed')+'</p></div></div>'
+ +'<span class="approved-tag">Approved barber</span>'+(b.bio?'<p>'+esc(b.bio)+'</p>':'')
+ +'<button type="button" class="secondary" data-book-barber="'+esc(b.id)+'">Book '+esc(b.display_name)+'</button></article>';
+ }).join('');
+}
+function customerTab(name,scroll=true){
+ const panels={book:'customerBook',barbers:'customerBarberPanel',bookings:'customerBookings',shop:'customerShop'};
+ for(const [key,id] of Object.entries(panels))$(id).classList.toggle('hidden',key!==name);
+ document.querySelectorAll('[data-customer-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.customerTab===name)));
+ if(name==='barbers')renderDirectory();
+ if(scroll)document.querySelector('.customer-tabs').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('[data-customer-tab]').forEach(b=>b.addEventListener('click',()=>customerTab(b.dataset.customerTab)));
+document.querySelectorAll('[data-customer-go]').forEach(b=>b.addEventListener('click',()=>{
+ const go=b.dataset.customerGo;
+ if(go==='barbers'){customerTab('barbers');return;}
+ $('customerBookingFilter').value=go==='pending'?'pending':'upcoming';
+ renderMine();customerTab('bookings');
+}));
+$('directoryArea').addEventListener('input',renderDirectory);
+$('directoryList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-book-barber]');if(!b)return;
+ selectedBarber=b.dataset.bookBarber;
+ renderBarbers();totals();customerTab('book');
+});
+$('refreshBarbers').onclick=()=>loadData();
+
 $('barberOptions').addEventListener('change',e=>{
  if(e.target.name==='barberChoice'){
    selectedBarber=e.target.value;
+   totals();
    document.querySelectorAll('#barberOptions .choice').forEach(c=>c.classList.toggle('on',c.querySelector('input').checked));
  }
 });
@@ -308,19 +450,35 @@ document.querySelectorAll('input[name=loc]').forEach(input=>input.addEventListen
  renderBarbers();
 }));
 
+function appointmentDate(v){
+ if(!v)return null;
+ return new Date((v.length===16?v+':00':v)+'+01:00');
+}
+
 /* ---------- Totals ---------- */
 function totals(){
   const ids=chosen();
   const sum=services.filter(s=>ids.includes(s.id)).reduce((a,s)=>a+s.price_ngn,0);
   const home=loc()==='home';
   $('addrBox').classList.toggle('hidden',!home);
+  $('shopBookingLocation').classList.toggle('hidden',home);
+  $('transportExplanation').classList.toggle('hidden',!home);
   $('tHomeRow').classList.toggle('hidden',!home);
   $('tTrRow').classList.toggle('hidden',!home);
   $('tSvc').textContent=naira(sum);
   $('tHome').textContent=naira(homeFee);
   $('tAll').textContent=naira(sum+(home?homeFee:0));
-  $('tLabel').textContent=home?'Total (before transport)':'Total';
+  $('tLabel').textContent=home?'Total before transport':'Total';
+  const selected=services.filter(s=>ids.includes(s.id));
+  const br=barbers.find(b=>b.id===selectedBarber);
+  $('reviewServices').textContent=selected.length?selected.map(s=>s.name).join(', '):'None selected';
+  $('reviewLocation').textContent=home?'Home service'+($('area').value.trim()?' · '+$('area').value.trim():''):'Visit the shop';
+  $('reviewBarber').textContent=br?br.display_name:'Any available barber';
+  const when=appointmentDate($('when').value);
+  $('reviewTime').textContent=when&&!isNaN(when.getTime())?when.toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'})+' WAT':'Not selected';
 }
+$('when').addEventListener('input',totals);
+$('area').addEventListener('input',totals);
 $('app').addEventListener('change',e=>{
   if(e.target.closest('#services')){e.target.closest('.row').classList.toggle('on',e.target.checked)}
   totals();
@@ -328,32 +486,63 @@ $('app').addEventListener('change',e=>{
 
 /* ---------- Submit booking ---------- */
 $('submit').onclick=async()=>{
+  if(submittingBooking||$('submit').disabled)return;
+  const user=currentUser;
   const ids=chosen(),t=$('when').value;
-  if(!ids.length){msg($('bookMsg'),'Choose at least one service.','bad');return}
-  if(!t){msg($('bookMsg'),'Choose a date and time.','bad');return}
-  if(loc()==='home'&&$('area').value.trim().length<2){msg($('bookMsg'),'Enter your area or city for home service.','bad');return}
-  if(loc()==='home'&&!$('addr').value.trim()){msg($('bookMsg'),'Enter your address for home service.','bad');return}
-  $('submit').disabled=true;msg($('bookMsg'),'Sending...');
-  let error;
-  try{
-  ({error}=await sb.rpc('create_booking_with_area',{
+  const fail=text=>msg($('bookMsg'),text,'bad');
+  if(!pricesReady){fail('Could not load the current prices. Please refresh before booking.');return;}
+  if(!ids.length){fail('Choose at least one service.');return;}
+  if(!t){fail('Choose a date and time.');return;}
+  const when=appointmentDate(t);
+  if(!when||isNaN(when.getTime())||when.getTime()<=Date.now()){fail('Choose a date and time in the future.');return;}
+  if(loc()==='home'&&$('area').value.trim().length<2){fail('Enter your area or city for home service.');return;}
+  if(loc()==='home'&&!$('addr').value.trim()){fail('Enter your address for home service.');return;}
+  const expected=services.filter(s=>ids.includes(s.id)).reduce((a,s)=>a+Number(s.price_ngn),0)+(loc()==='home'?homeFee:0);
+  const args={
     p_service_ids:ids,
     p_barber_id:selectedBarber||null,
     p_area:loc()==='home'?$('area').value.trim():null,
     p_location_type:loc(),
-    p_address:$('addr').value.trim()||null,
-    p_starts_at:new Date(t).toISOString(),
-    p_payment_method:document.querySelector('input[name=pay]:checked').value,
-    p_notes:$('notes').value.trim()||null
-  }));
+    p_address:loc()==='home'?$('addr').value.trim():null,
+    p_starts_at:when.toISOString(),
+    p_payment_method:'after_service',
+    p_notes:$('notes').value.trim()||null,
+    p_expected_total:expected
+  };
+  submittingBooking=true;
+  $('submit').disabled=true;msg($('bookMsg'),'Sending...');
+  let error;
+  try{
+    const registration=await sb.rpc('my_customer_registration');
+    if(registration.error)throw registration.error;
+    if(!registration.data||registration.data.status!=='approved')throw new Error('Your customer account must be approved by Austin Signature before you can book.');
+    if(user!==currentUser)throw new Error('Your account changed. Please try again.');
+    const result=await sb.rpc('create_booking_reviewed',args);
+    error=result.error;
   }catch(e){error=e;}
-  $('submit').disabled=false;
+  submittingBooking=false;
+  if(user!==currentUser)return;
   if(error){
-    msg($('bookMsg'),error.code==='23P01'?'That time is already taken for this barber. Please choose another time.':error.message,'bad');
+    msg($('bookMsg'),error.code==='23P01'?'That time is already taken for this barber. Please choose another time.':(error.message||'Could not send your booking. Please try again.'),'bad');
+    let approved=true;
+    try{
+      const registration=await sb.rpc('my_customer_registration');
+      if(!registration.error&&registration.data)approved=registration.data.status==='approved';
+    }catch(e){}
+    if(user===currentUser)$('submit').disabled=!approved;
     return;
   }
-  msg($('bookMsg'),'Booking request sent. It shows below as Pending until Austin Signature confirms it.','ok');
-  loadMine();
+  $('submit').disabled=false;
+  document.querySelectorAll('#services input:checked').forEach(input=>{input.checked=false;input.closest('.row').classList.remove('on');});
+  selectedBarber='';
+  $('when').value='';$('notes').value='';
+  totals();renderBarbers();
+  msg($('bookMsg'),'');
+  $('customerBookingFilter').value='all';
+  await loadMine();
+  if(user!==currentUser)return;
+  msg($('mineMsg'),'Booking request sent. It is pending until Austin Signature confirms it.','ok');
+  customerTab('bookings');
 };
 
 /* ---------- My bookings ---------- */
@@ -361,30 +550,53 @@ async function loadMine(){
   const user=currentUser;
   if(!user)return;
   try{
-  const {data,error}=await sb.rpc('my_bookings');
-  if(user!==currentUser)return;
-  if(error)throw error;
-  if(!data||!data.length){$('mine').textContent='No bookings yet.';return}
+    const {data,error}=await sb.rpc('my_bookings');
+    if(user!==currentUser)return;
+    if(error)throw error;
+    customerBookings=data||[];
+    renderMine();
+  }catch(e){if(user===currentUser){customerBookings=[];renderMine();$('mine').textContent='Could not load your bookings. Please try again.';}}
+}
+function renderMine(){
+  const data=customerBookings;
+  const upcoming=b=>['pending','confirmed'].includes(b.status)&&new Date(b.starts_at).getTime()>=Date.now();
+  $('customerUpcoming').textContent=String(data.filter(upcoming).length);
+  $('customerPending').textContent=String(data.filter(b=>b.status==='pending').length);
+  const filter=$('customerBookingFilter').value;
+  const list=data.filter(b=>filter==='all'||b.status===filter||(filter==='closed'&&['rejected','cancelled'].includes(b.status))||(filter==='upcoming'&&upcoming(b)));
+  if(!list.length){$('mine').innerHTML='<div class="empty-customer">'+(data.length?'No bookings match this filter.':'No bookings yet. Book your first appointment to see it here.')+'</div>';return;}
   $('mine').className='';
-  $('mine').innerHTML=data.map(b=>{
+  const labels={pending:'Pending',confirmed:'Confirmed',rejected:'Rejected',completed:'Completed',cancelled:'Cancelled'};
+  const explanations={
+    pending:'Waiting for Austin Signature to confirm this appointment.',
+    confirmed:'Your appointment is confirmed.',
+    rejected:'This booking request was not accepted.',
+    completed:'This service has been completed.',
+    cancelled:'This booking was cancelled.'
+  };
+  $('mine').innerHTML=list.map(b=>{
     const home=b.location_type==='home';
     const hasTransport=b.transport_fee_ngn!=null;
-    const total=b.services_total_ngn+b.home_fee_ngn+(home&&hasTransport?b.transport_fee_ngn:0);
+    const total=Number(b.services_total_ngn)+Number(b.home_fee_ngn)+(home&&hasTransport?Number(b.transport_fee_ngn):0);
     const when=new Date(b.starts_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'});
+    const status=esc(b.status);
     let transport='';
     if(home){
-      if(!hasTransport)transport='<div class="small">Transport: Austin Signature will agree any extra charge with you before accepting.</div>';
-      else transport=`<div class="small">Transport: ${naira(b.transport_fee_ngn)} · ${b.transport_confirmed?'Confirmed':'Waiting for your agreement'}</div>`;
+      if(!hasTransport)transport='<div class="small">Extra transport: the owner will confirm any additional charge with you.</div>';
+      else transport='<div class="small">Extra transport: '+naira(b.transport_fee_ngn)+' · '+(b.transport_confirmed?'Confirmed':'Waiting for your agreement')+'</div>';
       if(hasTransport&&!b.transport_confirmed&&b.status==='pending')
-        transport+=`<button type="button" data-accept="${esc(b.id)}" data-fee="${esc(b.transport_fee_ngn)}">Accept transport charge of ${naira(b.transport_fee_ngn)}</button>`;
+        transport+='<button type="button" data-accept="'+esc(b.id)+'" data-fee="'+esc(b.transport_fee_ngn)+'">Accept transport charge of '+naira(b.transport_fee_ngn)+'</button>';
     }
-    return `<div class="b"><div class="tot"><b>${esc(when)}</b><span class="badge">${esc(b.status)}</span></div>
-    <div class="small detail">${home?'Home service':'Shop visit'}${b.customer_area?' · '+esc(b.customer_area):''}</div>
-    <div class="small detail">Barber: ${esc(b.barber_name||'To be assigned')}</div>
-    ${transport}<div class="detail"><b>${naira(total)}</b>${home&&!hasTransport?' + any extra transport':''} · ${esc(b.payment_status)}</div></div>`;
+    return '<article class="customer-booking"><div class="tot"><b>'+esc(when)+' WAT</b><span class="badge '+status+'">'+esc(labels[b.status]||b.status)+'</span></div>'
+      +'<div class="small detail">'+esc(explanations[b.status]||'')+'</div>'
+      +'<div class="small detail">'+(home?'Home service':'Visit the shop')+(b.customer_area?' · '+esc(b.customer_area):'')+'</div>'
+      +'<div class="small detail">Barber: '+esc(b.barber_name||'To be assigned')+'</div>'
+      +transport
+      +'<div class="tot" style="margin-top:10px"><b>'+naira(total)+(home&&!hasTransport?' + any extra transport':'')+'</b><span>Payment: '+esc(b.payment_status)+'</span></div></article>';
   }).join('');
-  }catch(e){if(user===currentUser)$('mine').textContent='Could not load your bookings. Please try again.';}
 }
+$('customerBookingFilter').addEventListener('change',renderMine);
+
 $('refreshMine').onclick=()=>{msg($('mineMsg'),'');loadMine();};
 $('mine').addEventListener('click',async e=>{
  const button=e.target.closest('[data-accept]');
