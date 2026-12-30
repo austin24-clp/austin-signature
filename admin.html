@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Owner dashboard | Austin Signature</title>
+<style>
+:root{--bg:#0b0b0b;--card:#161616;--line:#2a2a2a;--gold:#c9a24b;--text:#f4f1ea;--mute:#a39b8b;--bad:#e5645a;--ok:#6fcf97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+header{padding:24px 20px 8px;text-align:center}
+.logo{display:block;width:110px;height:110px;margin:0 auto 10px;border-radius:50%}
+h1{margin:0;font-size:20px;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}
+.tag{color:var(--mute);margin:6px 0 0;font-style:italic}
+main{max-width:520px;margin:0 auto;padding:8px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+h2{font-size:17px;margin:0 0 10px;color:var(--gold)}
+label{display:block;margin:10px 0 4px;color:var(--mute);font-size:14px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f0f0f;color:var(--text);font:inherit}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.row.on{border-color:var(--gold)}
+.row label{margin:0;flex:1;color:var(--text);font-size:16px;display:flex;gap:10px;align-items:center}
+.row input{width:auto}
+.p{color:var(--gold);font-weight:600;white-space:nowrap}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--gold);color:#111;font:inherit;font-weight:700;margin-top:14px}
+button.link{background:none;color:var(--gold);font-weight:500;margin-top:6px}
+button:disabled{opacity:.5}
+.msg{margin-top:10px;font-size:14px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+.tot{display:flex;justify-content:space-between;gap:10px;margin:4px 0}
+.tot.big{font-size:19px;font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.small{color:var(--mute);font-size:13px}
+.hidden{display:none}
+.b{border-top:1px solid var(--line);padding:10px 0}
+.b:first-child{border-top:0}
+
+[hidden],.hidden{display:none!important}
+a{color:var(--gold)}
+nav.links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+nav.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:var(--card)}
+.choice{display:block;border:1px solid var(--line);border-radius:12px;padding:13px;margin:8px 0;cursor:pointer;overflow-wrap:anywhere}
+.choice.on{border-color:var(--gold);background:#211c12}
+.choice label{display:flex;align-items:center;gap:10px;color:var(--text);font-size:16px;margin:0;cursor:pointer}
+.choice input{width:20px;height:20px;min-height:0;flex:none;padding:0}
+input,select{accent-color:var(--gold);min-height:46px}
+button{cursor:pointer}
+button.secondary{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+button.danger{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 9px;font-size:12px;color:var(--gold);white-space:normal}
+.badge.same{background:#2b2413;border-color:var(--gold);margin-left:auto}
+.detail{overflow-wrap:anywhere;margin:6px 0}
+.areas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.areas button{width:auto;margin:0;padding:8px 11px;font-size:13px;font-weight:500}
+.contact{display:inline-block;padding:6px 0}
+footer{text-align:center;padding:0 16px 30px}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{margin:8px 0 0;padding:12px 8px}
+.subsection{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--text);line-height:1.4}
+.check input{width:22px;min-height:22px;flex:none;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:12px;color:var(--mute)}
+.stats b{display:block;font-size:23px;color:var(--gold)}
+.tabs{display:flex;gap:8px}
+.tabs button{margin-top:0}
+.tabs button[aria-pressed=false]{background:transparent;color:var(--gold);border:1px solid var(--line)}
+#notice{white-space:normal}
+p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><h1>Austin Signature</h1><p class="tag">Owner dashboard</p></header>
+<main>
+<nav class="links" aria-label="Navigation"><a href="./">← Back to booking</a></nav>
+<section id="auth" class="card hidden">
+<h2>Log in</h2>
+<form id="loginForm">
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+<button id="loginBtn">Log in</button>
+</form>
+<p class="small">New here? <a href="./?register=1">Create an account</a> on the booking page, then return here.</p>
+<div id="authMsg" class="msg" role="status"></div>
+</section>
+<div id="notice" class="msg" role="status" aria-live="polite">Loading...</div>
+<section id="app" class="hidden">
+<div class="card"><div class="tot"><span id="who" class="small detail"></span><button class="link" id="logout" style="width:auto;margin:0">Log out</button></div></div>
+<div id="owner" class="hidden">
+<div class="card"><div class="stats" id="stats"></div>
+<div class="tabs" style="margin-top:14px">
+<button type="button" id="tabBookings" aria-pressed="true">Bookings</button>
+<button type="button" id="tabBarbers" aria-pressed="false">Barbers</button>
+</div>
+<button type="button" class="link" id="refresh">Refresh</button></div>
+
+<section id="bookingsPanel">
+<div class="card"><label for="filter" style="margin-top:0">Show bookings</label>
+<select id="filter">
+<option value="all">All bookings</option><option value="pending">Pending</option>
+<option value="confirmed">Confirmed</option><option value="unpaid">Confirmed or completed, unpaid</option>
+<option value="completed">Completed</option><option value="closed">Rejected or cancelled</option>
+</select></div>
+<div id="bookings"></div>
+<div class="actions"><button type="button" class="secondary" id="prev">Previous</button><button type="button" class="secondary" id="next">Next</button></div>
+<p id="pageInfo" class="small" style="text-align:center"></p>
+</section>
+<section id="barbersPanel" class="hidden"><div id="barberList"></div></section>
+</div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+const sb=supabase.createClient('https://rgapjfujhmyjdgjcbnzh.supabase.co','sb_publishable_FwSdG-vB4Gc6eVeDvTYeNw_ByWG-sPk');
+const $=id=>document.getElementById(id);
+const naira=n=>'₦'+Number(n||0).toLocaleString('en-NG');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hide=(el,yes=true)=>$(el).classList.toggle('hidden',!!yes);
+const msg=(t,c='')=>{$('notice').textContent=t;$('notice').className='msg '+c;};
+const date=s=>new Date(s).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'})+' WAT';
+const errorText=e=>e&&e.code==='23P01'?'That barber already has a booking at this time. Choose another barber.':(e&&e.message)||'Something went wrong. Please try again.';
+async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;}
+function phone(p){
+ if(!p)return 'Not provided';
+ const clean=String(p).replace(/[^0-9+]/g,'');
+ if(!clean)return esc(p);
+ let wa=clean.replace(/[^0-9]/g,'');
+ if(/^0\d{10}$/.test(wa))wa='234'+wa.slice(1);
+ return '<a class="contact" href="tel:'+esc(clean)+'">'+esc(p)+'</a> · <a class="contact" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(wa)+'">WhatsApp</a>';
+}
+let sessionUser=null,authReady=false;
+function authChanged(session,force=false){
+ const next=session?session.user.id:null;
+ if(authReady&&next===sessionUser&&!force)return;
+ authReady=true;sessionUser=next;
+ hide('auth',!!session);hide('app',!session);
+ $('app').classList.toggle('hidden',!session);
+ if(!session){clearPrivate();msg('');return;}
+ $('who').textContent=session.user.email;
+ setTimeout(load,0);
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('loginBtn').disabled=true;
+ try{
+ const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});
+ if(error)throw error;
+ $('pw').value='';$('authMsg').textContent='';authChanged(data.session,true);
+ }catch(err){$('authMsg').textContent=errorText(err);$('authMsg').className='msg bad';}
+ finally{$('loginBtn').disabled=false;}
+});
+$('logout').onclick=async()=>{
+ const {error}=await sb.auth.signOut();
+ if(error){msg(errorText(error),'bad');return;}
+ authChanged(null,true);
+};
+function start(){
+ sb.auth.onAuthStateChange((_event,session)=>authChanged(session));
+ sb.auth.getSession().then(({data,error})=>{if(error)throw error;authChanged(data.session);}).catch(e=>msg(errorText(e),'bad'));
+}
+
+let dashboard={bookings:[],barbers:[],booking_count:0,counts:{}},offset=0,version=0,busy=false;
+function clearPrivate(){
+ version++;
+ hide('owner');
+ for(const id of ['stats','bookings','barberList','pageInfo'])$(id).replaceChildren();
+ dashboard={bookings:[],barbers:[],booking_count:0,counts:{}};
+ offset=0;
+}
+const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+function sameArea(a,b){
+ const x=norm(a),y=norm(b);
+ return !!x&&!!y&&(x===y||(!!x.split(',')[0].trim()&&x.split(',')[0].trim()===y.split(',')[0].trim()));
+}
+function line(label,value){return '<div class="detail"><span class="small">'+esc(label)+':</span> '+esc(value||'—')+'</div>';}
+function action(b,kind,label,cls=''){
+ return '<button type="button" class="'+cls+'" data-booking="'+esc(b.id)+'" data-action="'+kind+'">'+label+'</button>';
+}
+function bookingHTML(b){
+ const home=b.location_type==='home';
+ const active=b.status==='pending'||b.status==='confirmed';
+ const total=Number(b.services_total_ngn)+Number(b.home_fee_ngn)+(home?Number(b.transport_fee_ngn||0):0);
+ const approved=dashboard.barbers.filter(x=>x.status==='approved').slice();
+ if(home)approved.sort((x,y)=>Number(sameArea(y.area,b.customer_area))-Number(sameArea(x.area,b.customer_area)));
+ let h='<article class="card" data-card="'+esc(b.id)+'"><div class="tot"><h2>'+esc(date(b.starts_at))+'</h2><span class="badge">'+esc(b.status)+'</span></div>';
+ h+='<p class="small">Booking '+esc(b.id.slice(0,8))+'</p>';
+ h+=line('Customer',b.customer_name)+'<div class="detail small">Phone: '+phone(b.customer_phone)+'</div>';
+ h+=line('Services',(b.services||[]).map(s=>s.name+' ('+naira(s.price_ngn)+')').join(', '));
+ h+=line('Where',home?'Home service':'Visit the shop');
+ if(home){h+=line('Area',b.customer_area)+line('Address',b.address);}
+ if(b.notes)h+=line('Notes',b.notes);
+ h+=line('Barber',b.barber_name?(b.barber_name+(b.barber_status!=='approved'?' — '+b.barber_status+', please reassign':'')):'Not assigned');
+ h+='<div class="subsection"><div class="tot"><span>Services</span><span>'+naira(b.services_total_ngn)+'</span></div>';
+ if(home){
+ h+='<div class="tot"><span>Home-service fee</span><span>'+naira(b.home_fee_ngn)+'</span></div>';
+ h+='<div class="tot"><span>Transport</span><span>'+(b.transport_fee_ngn==null?'Not entered':naira(b.transport_fee_ngn)+(b.transport_confirmed?' · Confirmed':' · Not confirmed'))+'</span></div>';
+ }
+ h+='<div class="tot big"><span>'+(home&&b.transport_fee_ngn==null?'Total before transport':'Total')+'</span><span>'+naira(total)+'</span></div>';
+ h+='<div class="small">Payment: '+esc(b.payment_status)+'</div></div>';
+ if(active){
+ h+='<div class="subsection"><label for="assign-'+esc(b.id)+'">Assign a barber</label><select id="assign-'+esc(b.id)+'" data-assign>';
+ if(!b.barber_id)h+='<option value="" selected>Choose a barber</option>';
+ else if(!approved.some(x=>x.id===b.barber_id))h+='<option value="'+esc(b.barber_id)+'" selected disabled>'+esc(b.barber_name)+' (not approved)</option>';
+ h+=approved.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===b.barber_id?'selected':'')+'>'+esc(x.name)+' — '+esc(x.area)+(home&&sameArea(x.area,b.customer_area)?' (same area)':'')+'</option>').join('');
+ h+='</select>';
+ if(b.status==='pending'&&b.barber_id)h=h.replace('<select id="assign-'+esc(b.id)+'" data-assign>','<select id="assign-'+esc(b.id)+'" data-assign><option value="">Not assigned</option>');
+ if(!approved.length)h+='<p class="small">No approved barbers yet. You can still confirm a shop booking or a home booking with confirmed transport, and arrange the service yourself.</p>';
+ h+='<button type="button" class="secondary" data-booking="'+esc(b.id)+'" data-action="assign">Save assigned barber</button></div>';
+ }
+ if(home&&b.status==='pending'){
+ h+='<div class="subsection"><label for="transport-'+esc(b.id)+'">Extra transport charge (₦)</label>'
+ +'<input id="transport-'+esc(b.id)+'" data-transport type="number" inputmode="numeric" min="0" max="10000000" step="1" value="'+(b.transport_fee_ngn==null?'':esc(b.transport_fee_ngn))+'" placeholder="Enter amount; 0 if none">'
+ +'<p class="small">Enter 0 if no extra transport is needed. Save without ticking the box to ask the customer to accept the amount in the app.</p>'
+ +'<label class="check"><input type="checkbox" data-agreed> I have confirmed this amount with the customer</label>'
+ +action(b,'transport','Save transport charge','secondary')+'</div>';
+ }
+ const buttons=[];
+ if(b.status==='pending'){
+ buttons.push(action(b,'confirm','Confirm booking'),action(b,'reject','Reject','danger'));
+ }
+ if(b.status==='confirmed')buttons.push(action(b,'complete','Mark completed'));
+ if((b.status==='confirmed'||b.status==='completed')&&b.payment_status==='unpaid')buttons.push(action(b,'paid','Mark paid','secondary'));
+ if(buttons.length)h+='<div class="subsection actions">'+buttons.join('')+'</div>';
+ return h+'</article>';
+}
+function render(){
+ hide('owner',false);
+ const c=dashboard.counts;
+ $('stats').innerHTML='<div><b>'+esc(c.pending)+'</b>Pending bookings</div><div><b>'+esc(c.confirmed)+'</b>Confirmed bookings</div><div><b>'+esc(c.applications)+'</b>Barber applications</div>';
+ $('bookings').innerHTML=dashboard.bookings.length?dashboard.bookings.map(bookingHTML).join(''):'<div class="card">No bookings in this list.</div>';
+ $('prev').disabled=offset===0;
+ $('next').disabled=offset+30>=dashboard.booking_count;
+ $('pageInfo').textContent=dashboard.booking_count?(offset+1)+'–'+(offset+dashboard.bookings.length)+' of '+dashboard.booking_count:'';
+ $('barberList').innerHTML=dashboard.barbers.length?dashboard.barbers.map(b=>{
+ let h='<article class="card"><div class="tot"><h2 class="detail">'+esc(b.name)+'</h2><span class="badge">'+esc(b.status)+'</span></div>';
+ h+=line('Area',b.area)+'<div class="detail small">Phone: '+phone(b.phone)+'</div>'+line('Bio',b.bio);
+ if(b.status!=='approved')h+='<button type="button" data-barber="'+esc(b.id)+'" data-status="approved">'+(b.status==='suspended'?'Approve again':'Approve barber')+'</button>';
+ if(b.status!=='suspended')h+='<button type="button" class="danger" data-barber="'+esc(b.id)+'" data-status="suspended">'+(b.status==='pending'?'Decline application':'Suspend barber')+'</button>';
+ return h+'</article>';
+ }).join(''):'<div class="card"><p>No barber applications yet.</p><a href="barber.html">Open the barber application page</a></div>';
+}
+async function load(success=''){
+ const user=sessionUser,v=++version;
+ if(!user)return;
+ try{
+ const admin=await rpc('is_admin');
+ if(user!==sessionUser||v!==version)return;
+ if(admin!==true){clearPrivate();msg('Only the owner can use this page.','bad');return;}
+ const data=await rpc('admin_dashboard',{p_filter:$('filter').value,p_offset:offset});
+ if(user!==sessionUser||v!==version)return;
+ if(offset>0&&offset>=data.booking_count){offset=Math.max(0,Math.floor((data.booking_count-1)/30)*30);return load(success);}
+ dashboard=data;render();msg(success,success?'ok':'');
+ }catch(e){if(user===sessionUser&&v===version){clearPrivate();msg(errorText(e),'bad');}}
+}
+function tab(barbers){
+ hide('bookingsPanel',barbers);hide('barbersPanel',!barbers);
+ $('tabBookings').setAttribute('aria-pressed',String(!barbers));
+ $('tabBarbers').setAttribute('aria-pressed',String(barbers));
+}
+$('tabBookings').onclick=()=>tab(false);
+$('tabBarbers').onclick=()=>tab(true);
+$('refresh').onclick=()=>{if(!busy){msg('Loading...');load();}};
+$('filter').onchange=()=>{if(!busy){offset=0;msg('Loading...');load();}};
+$('prev').onclick=()=>{if(!busy&&offset>0){offset=Math.max(0,offset-30);load();}};
+$('next').onclick=()=>{if(!busy&&offset+30<dashboard.booking_count){offset+=30;load();}};
+
+async function run(name,args,success){
+ if(busy)return;
+ busy=true;
+ const user=sessionUser;
+ $('owner').querySelectorAll('button,input,select').forEach(el=>el.disabled=true);
+ msg('Saving...');
+ try{
+ await rpc(name,args);
+ if(user===sessionUser)await load(success);
+ }catch(e){if(user===sessionUser)await loadError(errorText(e));}
+ finally{
+ busy=false;
+ $('owner').querySelectorAll('button,input,select').forEach(el=>el.disabled=false);
+ $('prev').disabled=offset===0;
+ $('next').disabled=offset+30>=dashboard.booking_count;
+ }
+}
+async function loadError(text){await load();msg(text,'bad');}
+
+$('bookings').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-action]');
+ if(!button||busy)return;
+ const b=dashboard.bookings.find(x=>x.id===button.dataset.booking);
+ if(!b)return;
+ const card=button.closest('[data-card]'),kind=button.dataset.action;
+ const args={p_booking_id:b.id,p_action:kind,p_expected:{
+ status:b.status,barber_id:b.barber_id,transport_fee_ngn:b.transport_fee_ngn,
+ transport_confirmed:b.transport_confirmed,payment_status:b.payment_status
+ }};
+ const assignment=card.querySelector('[data-assign]');
+ const transport=card.querySelector('[data-transport]');
+ const agreed=card.querySelector('[data-agreed]');
+ if(kind==='assign'){
+ args.p_barber_id=assignment.value||null;
+ if(!args.p_barber_id&&!b.barber_id){msg('Choose an approved barber first.','bad');return;}
+ }
+ if(kind==='transport'){
+ const value=transport.value.trim();
+ if(!/^\d+$/.test(value)||Number(value)>10000000){msg('Enter a whole transport amount in naira. Enter 0 if there is no extra charge.','bad');return;}
+ args.p_transport_fee=Number(value);args.p_transport_agreed=agreed.checked;
+ }
+ if(kind==='confirm'){
+ if(assignment&&assignment.value!==(b.barber_id||'')){msg('Save the assigned barber before confirming this booking.','bad');return;}
+ if(transport){
+ const val=transport.value.trim();
+ if(val===''||b.transport_fee_ngn==null||Number(val)!==b.transport_fee_ngn||(!b.transport_confirmed&&agreed.checked)){
+ msg(val!==''&&(b.transport_fee_ngn==null||Number(val)!==b.transport_fee_ngn||agreed.checked)
+ ?'Save the transport charge before confirming this booking.'
+ :'Enter and confirm the transport charge before accepting this home booking.','bad');return;
+ }
+ if(!b.transport_confirmed){msg('The customer has not accepted the transport charge yet. Confirm it with the customer and save it before accepting.','bad');return;}
+ }
+ if(!b.barber_id&&!confirm('No barber is assigned. Confirm this booking and arrange the service yourself or assign a barber later?'))return;
+ }
+ if(kind==='reject'&&!confirm('Reject this booking?'))return;
+ if(kind==='complete'&&!confirm('Mark this booking as completed?'))return;
+ if(kind==='paid'){
+ const total=Number(b.services_total_ngn)+Number(b.home_fee_ngn)+Number(b.transport_fee_ngn||0);
+ if(!confirm('Have you received the full payment of '+naira(total)+'? This only records the payment.'))return;
+ }
+ const labels={assign:'Barber assignment saved.',transport:args.p_transport_agreed||b.transport_confirmed?'Transport charge saved.':'Transport charge saved. Waiting for the customer to accept it.',confirm:'Booking confirmed.',reject:'Booking rejected.',complete:'Booking marked completed.',paid:'Payment recorded.'};
+ let success=labels[kind];
+ if(kind==='transport')success=(args.p_transport_agreed||(b.transport_confirmed&&args.p_transport_fee===b.transport_fee_ngn))?'Transport charge saved and confirmed.':'Transport charge saved. Waiting for the customer to accept it.';
+ await run('admin_booking_action',args,success);
+});
+$('barberList').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-barber]');
+ if(!button||busy)return;
+ const status=button.dataset.status;
+ if(status==='suspended'&&!confirm('This barber will no longer be available for new bookings. Existing bookings will remain; reassign any active ones if needed. Continue?'))return;
+ await run('admin_set_barber_status',{p_barber_id:button.dataset.barber,p_status:status},status==='approved'?'Barber approved.':'Barber suspended.');
+});
+// Replace the initial loading message only through the normal authentication flow.
+start();
+</script>
+</main>
+</body>
+</html>

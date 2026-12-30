@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Apply as a barber | Austin Signature</title>
+<style>
+:root{--bg:#0b0b0b;--card:#161616;--line:#2a2a2a;--gold:#c9a24b;--text:#f4f1ea;--mute:#a39b8b;--bad:#e5645a;--ok:#6fcf97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+header{padding:24px 20px 8px;text-align:center}
+.logo{display:block;width:110px;height:110px;margin:0 auto 10px;border-radius:50%}
+h1{margin:0;font-size:20px;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}
+.tag{color:var(--mute);margin:6px 0 0;font-style:italic}
+main{max-width:520px;margin:0 auto;padding:8px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+h2{font-size:17px;margin:0 0 10px;color:var(--gold)}
+label{display:block;margin:10px 0 4px;color:var(--mute);font-size:14px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f0f0f;color:var(--text);font:inherit}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.row.on{border-color:var(--gold)}
+.row label{margin:0;flex:1;color:var(--text);font-size:16px;display:flex;gap:10px;align-items:center}
+.row input{width:auto}
+.p{color:var(--gold);font-weight:600;white-space:nowrap}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--gold);color:#111;font:inherit;font-weight:700;margin-top:14px}
+button.link{background:none;color:var(--gold);font-weight:500;margin-top:6px}
+button:disabled{opacity:.5}
+.msg{margin-top:10px;font-size:14px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+.tot{display:flex;justify-content:space-between;gap:10px;margin:4px 0}
+.tot.big{font-size:19px;font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.small{color:var(--mute);font-size:13px}
+.hidden{display:none}
+.b{border-top:1px solid var(--line);padding:10px 0}
+.b:first-child{border-top:0}
+
+[hidden],.hidden{display:none!important}
+a{color:var(--gold)}
+nav.links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+nav.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:var(--card)}
+.choice{display:block;border:1px solid var(--line);border-radius:12px;padding:13px;margin:8px 0;cursor:pointer;overflow-wrap:anywhere}
+.choice.on{border-color:var(--gold);background:#211c12}
+.choice label{display:flex;align-items:center;gap:10px;color:var(--text);font-size:16px;margin:0;cursor:pointer}
+.choice input{width:20px;height:20px;min-height:0;flex:none;padding:0}
+input,select{accent-color:var(--gold);min-height:46px}
+button{cursor:pointer}
+button.secondary{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+button.danger{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 9px;font-size:12px;color:var(--gold);white-space:normal}
+.badge.same{background:#2b2413;border-color:var(--gold);margin-left:auto}
+.detail{overflow-wrap:anywhere;margin:6px 0}
+.areas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.areas button{width:auto;margin:0;padding:8px 11px;font-size:13px;font-weight:500}
+.contact{display:inline-block;padding:6px 0}
+footer{text-align:center;padding:0 16px 30px}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{margin:8px 0 0;padding:12px 8px}
+.subsection{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--text);line-height:1.4}
+.check input{width:22px;min-height:22px;flex:none;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:12px;color:var(--mute)}
+.stats b{display:block;font-size:23px;color:var(--gold)}
+.tabs{display:flex;gap:8px}
+.tabs button{margin-top:0}
+.tabs button[aria-pressed=false]{background:transparent;color:var(--gold);border:1px solid var(--line)}
+#notice{white-space:normal}
+p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><h1>Austin Signature</h1><p class="tag">Apply as a barber</p></header>
+<main>
+<nav class="links" aria-label="Navigation"><a href="./">← Back to booking</a></nav>
+<section id="auth" class="card hidden">
+<h2>Log in</h2>
+<form id="loginForm">
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+<button id="loginBtn">Log in</button>
+</form>
+<p class="small">New here? <a href="./?register=1">Create an account</a> on the booking page, then return here.</p>
+<div id="authMsg" class="msg" role="status"></div>
+</section>
+<div id="notice" class="msg" role="status" aria-live="polite">Loading...</div>
+<section id="app" class="hidden">
+<div class="card"><div class="tot"><span id="who" class="small detail"></span><button class="link" id="logout" style="width:auto;margin:0">Log out</button></div></div>
+<div class="card" id="applicationCard">
+<h2>Your barber profile</h2>
+<p class="small">Austin Signature reviews every application. After approval, customers can see your name, area and short bio. Your phone number is visible only to you and the owner.</p>
+<div id="applicationStatus" class="msg"></div>
+<form id="applicationForm" class="hidden">
+<label for="bName">Your name</label><input id="bName" name="name" minlength="2" maxlength="80" autocomplete="name" required>
+<label for="bPhone">Phone number</label><input id="bPhone" name="phone" type="tel" maxlength="25" autocomplete="tel" required>
+<label for="bArea">Area or city where you work</label><input id="bArea" name="area" minlength="2" maxlength="80" placeholder="For example, Rumuokoro" required>
+<label for="bBio">Short bio (optional)</label><textarea id="bBio" name="bio" rows="4" maxlength="500" placeholder="Tell customers about your experience and the cuts you do"></textarea>
+<p class="small">All barbers use Austin Signature's official prices. Only the owner can manage prices.</p>
+<button id="applyBtn">Send application</button>
+</form>
+</div>
+<div class="card hidden" id="jobsCard"><h2>My assigned bookings</h2><div id="jobs"></div></div>
+<button class="link" id="refresh" onclick="load()">Refresh</button>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+const sb=supabase.createClient('https://rgapjfujhmyjdgjcbnzh.supabase.co','sb_publishable_FwSdG-vB4Gc6eVeDvTYeNw_ByWG-sPk');
+const $=id=>document.getElementById(id);
+const naira=n=>'₦'+Number(n||0).toLocaleString('en-NG');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hide=(el,yes=true)=>$(el).classList.toggle('hidden',!!yes);
+const msg=(t,c='')=>{$('notice').textContent=t;$('notice').className='msg '+c;};
+const date=s=>new Date(s).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'})+' WAT';
+const errorText=e=>e&&e.code==='23P01'?'That barber already has a booking at this time. Choose another barber.':(e&&e.message)||'Something went wrong. Please try again.';
+async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;}
+function phone(p){
+ if(!p)return 'Not provided';
+ const clean=String(p).replace(/[^0-9+]/g,'');
+ if(!clean)return esc(p);
+ let wa=clean.replace(/[^0-9]/g,'');
+ if(/^0\d{10}$/.test(wa))wa='234'+wa.slice(1);
+ return '<a class="contact" href="tel:'+esc(clean)+'">'+esc(p)+'</a> · <a class="contact" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(wa)+'">WhatsApp</a>';
+}
+let sessionUser=null,authReady=false;
+function authChanged(session,force=false){
+ const next=session?session.user.id:null;
+ if(authReady&&next===sessionUser&&!force)return;
+ authReady=true;sessionUser=next;
+ hide('auth',!!session);hide('app',!session);
+ $('app').classList.toggle('hidden',!session);
+ if(!session){clearPrivate();msg('');return;}
+ $('who').textContent=session.user.email;
+ setTimeout(load,0);
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('loginBtn').disabled=true;
+ try{
+ const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});
+ if(error)throw error;
+ $('pw').value='';$('authMsg').textContent='';authChanged(data.session,true);
+ }catch(err){$('authMsg').textContent=errorText(err);$('authMsg').className='msg bad';}
+ finally{$('loginBtn').disabled=false;}
+});
+$('logout').onclick=async()=>{
+ const {error}=await sb.auth.signOut();
+ if(error){msg(errorText(error),'bad');return;}
+ authChanged(null,true);
+};
+function start(){
+ sb.auth.onAuthStateChange((_event,session)=>authChanged(session));
+ sb.auth.getSession().then(({data,error})=>{if(error)throw error;authChanged(data.session);}).catch(e=>msg(errorText(e),'bad'));
+}
+
+let requestVersion=0;
+function clearPrivate(){
+ requestVersion++;
+ $('applicationForm').reset();hide('applicationForm',false);hide('jobsCard');
+ $('jobs').replaceChildren();$('applicationStatus').textContent='';
+}
+async function load(){
+ const user=sessionUser,version=++requestVersion;
+ if(!user)return;
+ msg('Loading...');
+ try{
+ const p=await rpc('my_barber_application');
+ if(user!==sessionUser||version!==requestVersion)return;
+ if(!p)throw new Error('Your account profile could not be found.');
+ $('bName').value=p.name||'';$('bPhone').value=p.phone||'';$('bArea').value=p.area||'';$('bBio').value=p.bio||'';
+ const editable=!p.exists||p.status==='pending';
+ for(const el of $('applicationForm').elements)el.disabled=!editable;
+ hide('applicationForm',false);
+ $('applyBtn').classList.toggle('hidden',!editable);
+ $('applyBtn').textContent=p.exists?'Save changes':'Send application';
+ const states={
+ pending:'Your application is pending. You will appear to customers only after Austin Signature approves it.',
+ approved:'Your application is approved. Customers can now choose you when booking.',
+ suspended:'Your barber profile is suspended. Contact Austin Signature for more information.'
+ };
+ $('applicationStatus').textContent=p.exists?(states[p.status]||p.status):'';
+ $('applicationStatus').className='msg '+(p.status==='approved'?'ok':p.status==='suspended'?'bad':'');
+ hide('jobsCard',p.status!=='approved');
+ $('jobs').replaceChildren();
+ if(p.status==='approved'){
+ const jobs=await rpc('my_barber_bookings');
+ if(user!==sessionUser||version!==requestVersion)return;
+ $('jobs').innerHTML=jobs.length?jobs.map(b=>'<div class="b"><div class="tot"><b>'+esc(date(b.starts_at))+'</b><span class="badge">Confirmed</span></div>'
+ +'<p class="detail">'+esc(b.services)+'</p><p class="detail">Customer: '+esc(b.customer_name)+'</p>'
+ +'<div class="detail">'+phone(b.customer_phone)+'</div>'
+ +'<p class="detail">'+(b.location_type==='home'?'Home service: '+esc([b.address,b.customer_area].filter(Boolean).join(', ')):'Visit the shop')+'</p>'
+ +(b.notes?'<p class="small">Notes: '+esc(b.notes)+'</p>':'')
+ +'<p class="detail">Total: '+naira(b.total_ngn)+' · '+esc(b.payment_status)+'</p></div>').join('')
+ :'<p class="small">No confirmed bookings are assigned to you yet.</p>';
+ }
+ msg('');
+ }catch(e){if(user===sessionUser)msg(errorText(e),'bad');}
+}
+$('applicationForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const user=sessionUser;
+ $('applyBtn').disabled=true;msg('Sending...');
+ try{
+ await rpc('apply_as_barber',{p_name:$('bName').value.trim(),p_phone:$('bPhone').value.trim(),p_area:$('bArea').value.trim(),p_bio:$('bBio').value.trim()});
+ if(user!==sessionUser)return;
+ await load();
+ if(user===sessionUser)msg('Application saved. It is pending approval by Austin Signature.','ok');
+ }catch(err){if(user===sessionUser)msg(errorText(err),'bad');}
+ finally{if(user===sessionUser)$('applyBtn').disabled=false;}
+});
+start();
+</script>
+</main>
+</body>
+</html>
