@@ -69,7 +69,7 @@ footer{text-align:center;padding:0 16px 30px}
 #notice{white-space:normal}
 p{overflow-wrap:anywhere}
 
-nav.role-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+nav.role-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
 nav.role-nav a{display:flex;justify-content:center;align-items:center;min-height:48px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--gold);text-decoration:none;font-weight:600;text-align:center}
 nav.role-nav a[aria-current=page]{background:var(--gold);border-color:var(--gold);color:#111}
 .entrance{display:block;width:100%;text-align:left;text-decoration:none;margin:12px 0;padding:18px 16px;border:1px solid var(--gold);border-radius:12px;background:#100f0c;color:var(--text);font:inherit}
@@ -80,6 +80,7 @@ nav.role-nav a[aria-current=page]{background:var(--gold);border-color:var(--gold
 .password-wrap input{flex:1;min-width:0;width:auto;font-size:16px}
 .password-toggle{width:48px;min-width:48px;min-height:48px;flex:none;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold);background:#0f0f0f;color:var(--gold);border-radius:10px;touch-action:manipulation}
 .password-toggle svg{width:24px;height:24px;display:block}
+nav.role-nav.owner-visible{grid-template-columns:repeat(3,1fr)}
 </style>
 </head>
 <body>
@@ -88,7 +89,7 @@ nav.role-nav a[aria-current=page]{background:var(--gold);border-color:var(--gold
 <nav class="role-nav" id="roleNav" aria-label="Choose your entrance">
 <a id="customerLink" href="./?as=customer">Customer</a>
 <a id="applyLink" href="barber.html" aria-current="page">Barber</a>
-<a id="adminLink" href="admin.html">Owner</a>
+<a id="adminLink" href="admin.html" class="hidden">Owner dashboard</a>
 </nav>
 <a class="back-home" href="./?choose=1">← All entrances</a>
 <section id="auth" class="card hidden">
@@ -282,6 +283,34 @@ function resetPasswordVisibility(){
    button.title='Show password';
  });
 }
+</script>
+<script>
+(function(){
+ let check=0;
+ let knownUser=null;
+ function setOwner(visible){
+   for(const id of ['adminLink','welcomeAdmin']){
+     const el=document.getElementById(id);
+     if(el)el.classList.toggle('hidden',!visible);
+   }
+   document.getElementById('roleNav').classList.toggle('owner-visible',visible);
+ }
+ function checkOwner(session){
+   const user=session?session.user.id:null;
+   const current=++check;
+   if(user!==knownUser||!user)setOwner(false);
+   knownUser=user;
+   if(!user)return;
+   setTimeout(async()=>{
+     try{
+       const {data,error}=await sb.rpc('is_admin');
+       if(current===check)setOwner(!error&&data===true);
+     }catch(e){if(current===check)setOwner(false);}
+   },0);
+ }
+ sb.auth.onAuthStateChange((_event,session)=>checkOwner(session));
+ sb.auth.getSession().then(({data})=>checkOwner(data.session)).catch(()=>setOwner(false));
+})();
 </script>
 </body>
 </html>
