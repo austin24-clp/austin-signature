@@ -180,7 +180,36 @@ button,a{-webkit-tap-highlight-color:transparent}
 @media(min-width:760px){#customerList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}#customerList>.card{margin:0}}
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .owner-barber-extra{margin-top:8px}
+
+#forgotPasswordBtn{display:block;width:auto;min-height:44px;margin:8px 0 4px auto;padding:6px 2px;background:none;border:0;color:var(--gold);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.recovery-group{display:contents}
+body.password-recovery main>*:not(#passwordRecovery){display:none!important}
+#passwordRecovery,#forgotPasswordPanel{text-align:left}
+#passwordRecovery .password-wrap input,#forgotPasswordPanel input{font-size:16px}
+html.password-recovery-start main>*:not(#passwordRecovery){display:none!important}
 </style>
+<script>
+window.austinRecovery=(function(){
+ const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);
+ const key='austin-password-recovery:'+location.pathname.replace(/\.html$/,'').replace(/\/$/,'');
+ let saved=null;
+ try{saved=JSON.parse(sessionStorage.getItem(key)||'null');}catch(e){}
+ const error=h.get('error')||h.get('error_code')||q.get('error_code');
+ const recovery=h.get('type')==='recovery';
+ const state={active:false,error:false,user:null,token:null,key:key};
+ if(error&&(q.get('reset')==='password'||!q.has('as')||recovery)){state.active=true;state.error=true;}
+ else if(recovery){
+   state.active=true;state.token=h.get('access_token');
+   try{
+     let part=state.token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+     state.user=JSON.parse(atob(part)).sub||null;
+   }catch(e){state.error=true;}
+   if(!state.token||!state.user)state.error=true;
+ }else if(saved&&saved.user){state.active=true;state.user=saved.user;}
+ if(state.active)document.documentElement.classList.add('password-recovery-start');
+ return state;
+})();
+</script>
 </head>
 <body>
 <header class="owner-header"><div class="owner-header-inner">
@@ -190,15 +219,41 @@ button,a{-webkit-tap-highlight-color:transparent}
 </div></header>
 <main>
 <section id="auth" class="card hidden">
+<div id="loginPanel" class="recovery-group">
 <h2>Owner login</h2>
 <p class="small">Only the owner of Austin Signature can manage bookings and approve barbers.</p>
 <form id="loginForm">
 <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
 <label for="pw">Password</label><div class="password-wrap"><input id="pw" type="password" autocomplete="current-password" required><button type="button" class="password-toggle" aria-controls="pw" aria-label="Show password" aria-pressed="false" title="Show password"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<button type="button" id="forgotPasswordBtn">Forgot password?</button>
 <button id="loginBtn">Log in</button>
 </form>
 <p class="small">Restricted access. Use your Austin Signature owner account.</p>
 <div id="authMsg" class="msg" role="status"></div>
+
+</div>
+<div id="forgotPasswordPanel" class="hidden">
+<h2>Reset your password</h2>
+<p class="small">Enter the email address you use for Austin Signature. We will send you a link to create a new password.</p>
+<form id="forgotPasswordForm">
+<label for="forgotEmail">Email</label><input id="forgotEmail" type="email" autocomplete="email" inputmode="email" required>
+<button type="submit" id="forgotSendBtn">Send reset link</button>
+</form>
+<div id="forgotMsg" class="msg" role="status" aria-live="polite"></div>
+<button type="button" id="forgotBackBtn" class="secondary">Back to login</button>
+</div>
+</section>
+<section id="passwordRecovery" class="card hidden">
+<h2>Create a new password</h2>
+<p id="recoveryIntro" class="small">Checking your reset link...</p>
+<form id="recoveryForm" class="hidden">
+<label for="recoveryPassword">New password (at least 6 characters)</label><div class="password-wrap"><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="password-toggle" aria-controls="recoveryPassword" aria-label="Show password" aria-pressed="false" title="Show password"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<label for="recoveryConfirm">Confirm new password</label><div class="password-wrap"><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="password-toggle" aria-controls="recoveryConfirm" aria-label="Show password" aria-pressed="false" title="Show password"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<button type="submit" id="recoverySave">Save new password</button>
+</form>
+<div id="recoveryMsg" class="msg" role="status" aria-live="polite"></div>
+<button type="button" id="recoveryRetry" class="hidden">Request a new reset link</button>
+<button type="button" id="recoveryCancel" class="secondary">Back to login</button>
 </section>
 <div id="notice" class="msg" role="status" aria-live="polite">Loading...</div>
 <section id="app" class="hidden">
@@ -291,6 +346,7 @@ function phone(p){
 }
 let sessionUser=null,authReady=false;
 function authChanged(session,force=false){
+ if(window.austinRecovery&&window.austinRecovery.active)return;
  const next=session?session.user.id:null;
  if(authReady&&next===sessionUser&&!force)return;
  if(next!==sessionUser||force)clearPrivate();
@@ -769,6 +825,191 @@ function resetPasswordVisibility(){
  });
 }
 </script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const role="owner",redirectTo="https://austin-signature.netlify.app/admin";
+ const state=window.austinRecovery;
+ let verified=false,saving=false,sending=false;
+ const say=(id,text,type='')=>{$(id).textContent=text;$(id).className='msg '+type;};
+ const show=(id,yes)=>$(id).classList.toggle('hidden',!yes);
+ const current=location.pathname;
+ function loginURL(updated){
+   const u=new URL(location.href);
+   u.hash='';u.search='';
+   if(role==='customer')u.searchParams.set('as','customer');
+   if(updated)u.searchParams.set('password','updated');
+   return u.pathname+u.search;
+ }
+ function cleanURL(){
+   const u=new URL(location.href);
+   history.replaceState(history.state,'',u.pathname+(role==='customer'?'?as=customer':''));
+ }
+ if(new URLSearchParams(location.search).get('password')==='updated'){
+   say('authMsg','Your password has been updated. Log in with your new password.','ok');
+ }
+ function openForgot(){
+   if(typeof registering!=='undefined'&&registering){
+     $('authSwap').click();
+   }
+   if(typeof registering!=='undefined'&&registering)return;
+   $('forgotEmail').value=$('email').value.trim();
+   say('forgotMsg','');
+   show('loginPanel',false);show('forgotPasswordPanel',true);
+   $('forgotEmail').focus({preventScroll:true});
+ }
+ $('forgotPasswordBtn').addEventListener('click',openForgot);
+ $('forgotBackBtn').addEventListener('click',()=>{
+   $('email').value=$('forgotEmail').value.trim();
+   show('forgotPasswordPanel',false);show('loginPanel',true);
+ });
+ $('forgotPasswordForm').addEventListener('submit',async e=>{
+   e.preventDefault();
+   if(sending)return;
+   const email=$('forgotEmail').value.trim();
+   if(!email||!$('forgotEmail').checkValidity()){say('forgotMsg','Enter a valid email address.','bad');return;}
+   sending=true;$('forgotSendBtn').disabled=true;
+   say('forgotMsg','Sending reset link...');
+   try{
+     const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
+     if(error){
+       if(error.status===429||error.code==='over_email_send_rate_limit'||error.code==='over_request_rate_limit'){
+         say('forgotMsg','Too many requests. Please wait a little and try again.','bad');return;
+       }
+       if(error.code!=='user_not_found'&&error.code!=='email_not_found'){
+         say('forgotMsg','Could not send the reset email right now. Please try again later.','bad');return;
+       }
+     }
+     say('forgotMsg','If an account exists for this email, you will receive a password reset link. Check your inbox and spam folder.','ok');
+   }catch(e){
+     say('forgotMsg','Could not connect. Check your internet connection and try again.','bad');
+   }finally{sending=false;$('forgotSendBtn').disabled=false;}
+ });
+
+ function clearSaved(){try{sessionStorage.removeItem(state.key);}catch(e){}}
+ function invalid(text){
+   verified=false;
+   clearSaved();
+   show('recoveryForm',false);show('recoveryRetry',true);
+   $('recoveryIntro').textContent=text||'This email link is invalid or has expired. Request a new password reset link and open the latest email.';
+ }
+ async function leave(updated=false,reopen=false){
+   if(saving)return;
+   $('recoveryCancel').disabled=true;$('recoveryRetry').disabled=true;
+   try{
+     if(updated||verified||state.user){
+       const {data}=await sb.auth.getSession();
+       if(data&&data.session&&data.session.user.id===state.user){
+         const {error}=await sb.auth.signOut({scope:'local'});
+         if(error){
+           if(updated){
+             say('recoveryMsg','Your password was updated, but we could not return you to login. Tap Back to login and try again.','bad');
+             show('recoveryForm',false);
+           }else say('recoveryMsg','Could not close this session. Please try again.','bad');
+           return;
+         }
+       }
+     }
+     clearSaved();
+     let target=loginURL(updated||completed);
+     if(reopen)target+=(target.includes('?')?'&':'?')+'forgot=1';
+     location.replace(target);
+   }catch(e){
+     say('recoveryMsg',updated||completed?'Your password was updated. Tap Back to login to continue.':'Could not return to login. Please try again.','bad');
+   }finally{
+     $('recoveryCancel').disabled=false;$('recoveryRetry').disabled=false;
+   }
+ }
+ let completed=false;
+ const q=new URLSearchParams(location.search);
+ if(!state.active&&q.get('forgot')==='1'){
+   if(role==='customer'&&typeof customerSelected!=='undefined'){
+     customerSelected=true;forceWelcome=false;
+   }
+   // The initial signed-out view may not have selected the customer entrance.
+   setTimeout(()=>{
+     $('auth').classList.remove('hidden');
+     if($('welcome'))$('welcome').classList.add('hidden');
+     openForgot();
+   },300);
+ }
+ if(!state.active)return;
+ document.body.classList.add('password-recovery');
+ document.body.classList.remove('auth-pending');
+ document.documentElement.classList.remove('password-recovery-start');
+ show('passwordRecovery',true);
+
+ async function verify(){
+   if(state.error){invalid();cleanURL();return;}
+   try{
+     const {data,error}=await sb.auth.getUser();
+     if(error||!data||!data.user||data.user.id!==state.user){invalid();cleanURL();return;}
+     if(role==='owner'){
+       const admin=await sb.rpc('is_admin');
+       if(admin.error)throw admin.error;
+       if(admin.data!==true){
+         verified=false;
+         $('recoveryIntro').textContent='This is not the owner account. Request a new reset link from your Customer or Barber login page.';
+         show('recoveryForm',false);cleanURL();return;
+       }
+     }
+     verified=true;
+     try{sessionStorage.setItem(state.key,JSON.stringify({user:state.user}));}catch(e){}
+     $('recoveryIntro').textContent='Choose a new password for '+data.user.email+'.';
+     show('recoveryForm',true);
+     cleanURL();
+   }catch(e){
+     invalid('Could not check your reset link. Check your connection and request a new link.');
+     cleanURL();
+   }finally{state.token=null;}
+ }
+ sb.auth.onAuthStateChange((event,session)=>{
+   if(state.active&&(event==='SIGNED_OUT'||(session&&state.user&&session.user.id!==state.user))){
+     verified=false;clearSaved();
+     show('recoveryForm',false);show('recoveryRetry',true);
+     $('recoveryIntro').textContent='Your reset session has ended. Request a new password reset link.';
+   }
+ });
+ $('recoveryCancel').addEventListener('click',()=>leave(completed));
+ $('recoveryRetry').addEventListener('click',()=>leave(false,true));
+ $('recoveryForm').addEventListener('submit',async e=>{
+   e.preventDefault();
+   if(saving||!verified||completed)return;
+   const password=$('recoveryPassword').value,confirm=$('recoveryConfirm').value;
+   if(password.length<6){say('recoveryMsg','Choose a password of at least 6 characters.','bad');return;}
+   if(password!==confirm){say('recoveryMsg','The passwords do not match.','bad');return;}
+   saving=true;$('recoverySave').disabled=true;$('recoveryCancel').disabled=true;
+   say('recoveryMsg','Saving your new password...');
+   let success=false;
+   try{
+     const {data,error:userError}=await sb.auth.getUser();
+     if(!verified||userError||!data||!data.user||data.user.id!==state.user){
+       invalid();say('recoveryMsg','');return;
+     }
+     const {error}=await sb.auth.updateUser({password});
+     if(error){
+       if(error.code==='same_password')say('recoveryMsg','Choose a password that is different from your current password.','bad');
+       else if(error.code==='weak_password')say('recoveryMsg','Choose a stronger password and try again.','bad');
+       else if(error.status===429)say('recoveryMsg','Too many attempts. Please wait and try again.','bad');
+       else if(error.status===401||error.status===403||error.code==='session_not_found'){invalid();say('recoveryMsg','');}
+       else say('recoveryMsg','Could not update your password. Please try again or request a new reset link.','bad');
+       return;
+     }
+     completed=true;success=true;clearSaved();
+     $('recoveryPassword').value='';$('recoveryConfirm').value='';
+     show('recoveryForm',false);
+     say('recoveryMsg','Your password has been updated.','ok');
+   }catch(e){
+     say('recoveryMsg','Could not connect. Check your internet connection and try again.','bad');
+   }finally{
+     saving=false;$('recoverySave').disabled=false;$('recoveryCancel').disabled=false;
+   }
+   if(success)await leave(true);
+ });
+ verify();
+})();
+</script>
+
 </main>
 </body>
 </html>
