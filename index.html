@@ -159,6 +159,12 @@ body.auth-pending #roleNav,body.auth-pending a.back-home{display:none!important}
 .bank-details .copy-account{margin:12px 0 0;min-height:44px;padding:8px 12px;font-size:14px}
 .bank-details .copy-status{margin-top:4px}
 .bank-details .copy-status:empty{display:none}
+.directory-avatar{overflow:hidden;width:52px;height:52px}
+.directory-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+#barberOptions .choice-barber-photo{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover}
+.customer-barber-contact{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#171717}
+.customer-barber-contact .contact-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.customer-barber-contact a{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #665536;border-radius:10px;text-decoration:none;font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
@@ -317,6 +323,7 @@ const loc=()=>document.querySelector('input[name=loc]:checked').value;
 let services=[],homeFee=5000,registering=false;
 let pricesReady=false,customerBookings=[],barbersFailed=false,submittingBooking=false;
 let barbers=[],selectedBarber='',currentUser=null,loadVersion=0;
+let customerBarberContacts={},customerPhotoUrls={},customerPhotoVersion=0;
 let myRatings={},ratingsReady=false,ratingApproved=false,ratingsFailed=false;
 let ratingSummaries=null,summaryVersion=0,mineVersion=0;
 const ratingSaving=new Set(),ratingEditing=new Set(),ratingFeedback=new Map();
@@ -373,6 +380,8 @@ function show(session){
     selectedBarber='';services=[];barbers=[];customerBookings=[];pricesReady=false;submittingBooking=false;
     myRatings={};ratingsReady=false;ratingApproved=false;ratingsFailed=false;ratingSummaries=null;
     summaryVersion++;mineVersion++;ratingSaving.clear();ratingEditing.clear();ratingFeedback.clear();
+    customerBarberContacts={};customerPhotoVersion++;
+    Object.values(customerPhotoUrls).forEach(url=>URL.revokeObjectURL(url));customerPhotoUrls={};
     $('directoryList').replaceChildren();
     $('customerUpcoming').textContent='0';$('customerPending').textContent='0';$('customerBarbers').textContent='0';
     $('mineMsg').textContent='';$('bookMsg').textContent='';
@@ -488,7 +497,7 @@ async function loadData(){
   $('areaSuggestions').innerHTML=areas.map(a=>`<button type="button" class="secondary" data-area="${esc(a)}">${esc(a)}</button>`).join('');
   $('homeFee').textContent='+ '+naira(homeFee);
   $('when').min=new Date(Date.now()+60*60*1000).toISOString().slice(0,16);
-  totals();renderBarbers();renderDirectory();loadMine();loadRatingSummary();
+  totals();renderBarbers();renderDirectory();loadMine();loadRatingSummary();loadCustomerBarberPhotos();
   if(!pricesReady)msg($('bookMsg'),'Could not load the current prices. Please refresh before booking.','bad');
 }
 
@@ -505,6 +514,7 @@ function renderBarbers(){
  <label><input type="radio" name="barberChoice" value="${esc(b.id)}" ${selectedBarber===b.id?'checked':''}> <span>${esc(b.display_name)}</span>${b.match?'<span class="badge same">Same area</span>':''}</label>
  <p class="small detail">${esc(b.city||'Area not listed')}</p>
  ${b.bio?`<p class="small detail">${esc(b.bio)}</p>`:''}</div>`).join('');
+ applyBarberChoicePhotos();
 }
 function renderDirectory(){
  const q=$('directoryArea').value.trim().toLowerCase();
@@ -515,7 +525,7 @@ function renderDirectory(){
  if(!list.length){$('directoryList').innerHTML='<div class="empty-customer">No approved barbers match your search. Clear the search to see all approved barbers.</div>';return;}
  $('directoryList').innerHTML=list.map(b=>{
  const initials=String(b.display_name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
- return '<article class="directory-card"><div class="directory-head"><div class="directory-avatar" aria-hidden="true">'+esc(initials)+'</div><div><h3>'+esc(b.display_name)+'</h3><p>'+esc(b.city||'Area not listed')+'</p></div></div>'
+ return '<article class="directory-card"><div class="directory-head"><div class="directory-avatar" data-directory-photo="'+esc(b.id)+'" aria-hidden="true">'+(customerPhotoUrls[b.id]?'<img alt="" src="'+esc(customerPhotoUrls[b.id])+'">':esc(initials))+'</div><div><h3>'+esc(b.display_name)+'</h3><p>'+esc(b.city||'Area not listed')+'</p></div></div>'
  +'<span class="approved-tag">Approved barber</span>'+ratingSummaryHTML(b.id)+(b.bio?'<p>'+esc(b.bio)+'</p>':'')
  +'<button type="button" class="secondary" data-book-barber="'+esc(b.id)+'">Book '+esc(b.display_name)+'</button></article>';
  }).join('');
@@ -701,6 +711,58 @@ document.addEventListener('click',async e=>{
  }
 });
 
+/* ---------- Barber photos and booked-barber contacts ---------- */
+function customerBarberContactHTML(b){
+ if(b.status==='pending'&&b.barber_id)return '<div class="small detail">Your barber\'s contact details will appear here once the booking is confirmed.</div>';
+ if(b.status!=='confirmed'||!b.barber_id)return '';
+ const c=customerBarberContacts[b.id];
+ if(!c)return '<div class="small detail">Contact Austin Signature if you need to reach your barber.</div>';
+ const tel=String(c.phone||'').replace(/[^0-9+]/g,'');
+ let wa=String(c.whatsapp||'').replace(/\D/g,'');
+ if(/^0\d{10}$/.test(wa))wa='234'+wa.slice(1);
+ let links='';
+ if(tel)links+='<a href="tel:'+esc(tel)+'">Call barber</a>';
+ if(wa)links+='<a href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener noreferrer">WhatsApp barber</a>';
+ if(!links)return '';
+ return '<div class="customer-barber-contact"><div class="small">Contact '+esc(b.barber_name||'your barber')+'</div>'
+ +'<div class="small" style="margin-top:3px">Phone: '+esc(c.phone||'Not provided')+(c.whatsapp?'<br>WhatsApp: '+esc(c.whatsapp):'')+'</div>'
+ +'<div class="contact-links">'+links+'</div></div>';
+}
+function applyBarberChoicePhotos(){
+ document.querySelectorAll('#barberOptions .choice').forEach(choice=>{
+   const input=choice.querySelector('input'),label=choice.querySelector('label');
+   if(!input||!label)return;
+   label.querySelector('img.choice-barber-photo')?.remove();
+   if(customerPhotoUrls[input.value]){
+     const img=document.createElement('img');img.className='choice-barber-photo';img.alt='';img.src=customerPhotoUrls[input.value];
+     input.insertAdjacentElement('afterend',img);
+   }
+ });
+}
+async function loadCustomerBarberPhotos(){
+ const user=currentUser,version=++customerPhotoVersion;
+ if(!user)return;
+ try{
+   const {data,error}=await sb.rpc('barber_profile_photos');
+   if(error)throw error;
+   if(user!==currentUser||version!==customerPhotoVersion)return;
+   const entries=await Promise.all((data||[]).map(async p=>{
+     try{
+       const r=await sb.storage.from('barber-photos').download(p.path);
+       if(r.error||!r.data)return null;
+       return [p.barber_id,URL.createObjectURL(r.data)];
+     }catch(e){return null;}
+   }));
+   const urls=Object.fromEntries(entries.filter(Boolean));
+   if(user!==currentUser||version!==customerPhotoVersion){
+     Object.values(urls).forEach(url=>URL.revokeObjectURL(url));return;
+   }
+   const old=customerPhotoUrls;customerPhotoUrls=urls;
+   renderDirectory();applyBarberChoicePhotos();
+   Object.values(old).forEach(url=>URL.revokeObjectURL(url));
+ }catch(e){/* Keep initials if photos cannot be loaded. */}
+}
+
 /* ---------- My bookings ---------- */
 async function loadMine(){
   const user=currentUser;
@@ -708,10 +770,12 @@ async function loadMine(){
   const version=++mineVersion;
   try{
     const ratingRequest=Promise.resolve().then(()=>sb.rpc('my_barber_ratings')).catch(error=>({data:null,error}));
-    const [{data,error},ratings]=await Promise.all([sb.rpc('my_bookings'),ratingRequest]);
+    const contactRequest=Promise.resolve().then(()=>sb.rpc('my_booking_barber_contacts')).catch(error=>({data:null,error}));
+    const [{data,error},ratings,contacts]=await Promise.all([sb.rpc('my_bookings'),ratingRequest,contactRequest]);
     if(user!==currentUser||version!==mineVersion)return;
     if(error)throw error;
     customerBookings=data||[];
+    customerBarberContacts=(!contacts.error&&contacts.data)?Object.fromEntries(contacts.data.map(c=>[c.booking_id,c])):{};
     ratingsFailed=!!ratings.error||!ratings.data;
     ratingsReady=!ratingsFailed;
     myRatings={};
@@ -861,6 +925,7 @@ function renderMine(){
       +'<div class="small detail">'+esc(explanations[b.status]||'')+'</div>'
       +'<div class="small detail">'+(home?'Home service':'Visit the shop')+(b.customer_area?' · '+esc(b.customer_area):'')+'</div>'
       +'<div class="small detail">Barber: '+esc(b.barber_name||'To be assigned')+'</div>'
+      +customerBarberContactHTML(b)
       +transport
       +'<div class="small detail">Payment method: '+esc(paymentMethodLabel(b.payment_method))+'</div>'
       +(b.payment_method==='transfer'&&b.payment_status==='unpaid'&&!['rejected','cancelled'].includes(b.status)?bankDetailsHTML(b):'')

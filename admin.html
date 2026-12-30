@@ -178,6 +178,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 .badge.declined{color:#ef968c;border-color:#633a36;background:#2a1917}
 .customer-search{margin-bottom:8px}
 @media(min-width:760px){#customerList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}#customerList>.card{margin:0}}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.owner-barber-extra{margin-top:8px}
 </style>
 </head>
 <body>
@@ -325,6 +327,7 @@ let dashboard={bookings:[],barbers:[],booking_count:0,counts:{}},payments=[],off
 let activeTab='bookings',barberFilter='all',paymentFilter='unpaid';
 function clearPrivate(){
  version++;
+ ownerBarberDetails=[];Object.values(ownerBarberPhotos).forEach(url=>URL.revokeObjectURL(url));ownerBarberPhotos={};
  hide('owner');
  for(const id of ['stats','bookings','barberList','pageInfo','payments','paymentSummary','payPageInfo','customerList','customerPageInfo','customerSearch'])$(id).replaceChildren();
  dashboard={bookings:[],barbers:[],booking_count:0,counts:{}};payments=[];registrations=[];unseenCount=0;customerOffset=0;$('customerSearch').value='';
@@ -430,9 +433,10 @@ function bookingHTML(b){
 }
 function barberHTML(b){
  const initials=String(b.name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
- let h='<article class="card"><div class="booking-head"><div class="person"><div class="avatar" aria-hidden="true">'+esc(initials)+'</div><div><h3>'+esc(b.name)+'</h3><p>'+esc(b.area||'Area not provided')+'</p></div></div>'+badge(b.status)+'</div>';
+ let h='<article class="card" data-barber-card="'+esc(b.id)+'"><div class="booking-head"><div class="person"><div class="avatar" aria-hidden="true">'+esc(initials)+'</div><div><h3>'+esc(b.name)+'</h3><p>'+esc(b.area||'Area not provided')+'</p></div></div>'+badge(b.status)+'</div>';
  h+=contacts(b.phone);
  h+=detail('About this barber',b.bio||'No bio provided',true);
+ h+='<div class="owner-barber-extra" data-barber-extra="'+esc(b.id)+'"></div>';
  if(b.status!=='approved')h+='<p class="small">Approving this barber also approves their pending customer registration, so they can make bookings.</p>';
  const buttons=[];
  if(b.status!=='approved')buttons.push('<button type="button" data-barber="'+esc(b.id)+'" data-status="approved">'+(b.status==='suspended'?'Approve again':'Approve barber')+'</button>');
@@ -486,6 +490,7 @@ function render(){
    if(list.length)bh+='<h3 class="group-title">'+title+' ('+list.length+')</h3><div class="barber-grid">'+list.map(barberHTML).join('')+'</div>';
  }
  $('barberList').innerHTML=bh||'<div class="card empty">No barbers in this list.</div>';
+ paintOwnerBarberDetails();
 
  $('paymentSummary').innerHTML='<div class="card"><div class="small">Outstanding · '+unpaid.length+' booking'+(unpaid.length===1?'':'s')+'</div><b>'+naira(unpaidSum)+'</b></div><div class="card"><div class="small">Received · '+paid.length+' booking'+(paid.length===1?'':'s')+'</div><b>'+naira(paidSum)+'</b></div>';
  let list=payments.filter(p=>paymentFilter==='all'||p.payment_status===paymentFilter);
@@ -543,6 +548,42 @@ async function attachOwnerRatings(data){
    for(const b of completed)b.customer_rating='Could not load rating';
  }
 }
+let ownerBarberDetails=[],ownerBarberPhotos={};
+function paintOwnerBarberDetails(){
+ for(const d of ownerBarberDetails){
+   document.querySelectorAll('[data-barber-extra]').forEach(el=>{
+     if(el.dataset.barberExtra!==String(d.barber_id))return;
+     let h=detail('WhatsApp',d.whatsapp||'Not provided',true);
+     if(d.latitude!=null&&d.longitude!=null){
+       const lat=Number(d.latitude),lon=Number(d.longitude);
+       h+='<p class="small">Last saved GPS location: '+esc(lat.toFixed(5))+', '+esc(lon.toFixed(5))+(d.location_saved_at?' · '+esc(date(d.location_saved_at)):'')+'<br><a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat='+encodeURIComponent(lat)+'&amp;mlon='+encodeURIComponent(lon)+'#map=16/'+encodeURIComponent(lat)+'/'+encodeURIComponent(lon)+'">View barber location on map</a></p>';
+     }
+     el.innerHTML=h;
+   });
+ }
+ document.querySelectorAll('[data-barber-card]').forEach(card=>{
+   const url=ownerBarberPhotos[card.dataset.barberCard];
+   if(url){const img=document.createElement('img');img.src=url;img.alt='';card.querySelector('.avatar').replaceChildren(img);}
+ });
+}
+async function loadOwnerBarberDetails(user,v){
+ try{
+   const [details,photos]=await Promise.all([rpc('admin_barber_details'),rpc('barber_profile_photos')]);
+   if(user!==sessionUser||v!==version)return;
+   ownerBarberDetails=details||[];paintOwnerBarberDetails();
+   const entries=await Promise.all((photos||[]).map(async p=>{
+     try{
+       const r=await sb.storage.from('barber-photos').download(p.path);
+       if(r.error||!r.data)return null;
+       return [p.barber_id,URL.createObjectURL(r.data)];
+     }catch(e){return null;}
+   }));
+   const urls=Object.fromEntries(entries.filter(Boolean));
+   if(user!==sessionUser||v!==version){Object.values(urls).forEach(url=>URL.revokeObjectURL(url));return;}
+   Object.values(ownerBarberPhotos).forEach(url=>URL.revokeObjectURL(url));
+   ownerBarberPhotos=urls;paintOwnerBarberDetails();
+ }catch(e){/* The main owner dashboard remains available. */}
+}
 async function load(success=''){
  const user=sessionUser,v=++version;
  if(!user)return;
@@ -560,6 +601,7 @@ async function load(success=''){
  if(user!==sessionUser||v!==version)return;
  if(offset>0&&offset>=data.booking_count){offset=Math.max(0,Math.floor((data.booking_count-1)/30)*30);return load(success);}
  dashboard=data;payments=paymentData;registrations=extra.registrations||[];unseenCount=Number(extra.unseen_bookings||0);render();msg(success,success?'ok':'');
+ loadOwnerBarberDetails(user,v);
  }catch(e){
    if(user===sessionUser&&v===version){clearPrivate();msg(errorText(e)+' Use Refresh to try again.','bad');addRetry();}
  }
