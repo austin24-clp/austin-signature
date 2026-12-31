@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Austin Signature | Book your cut</title>
 <style>
@@ -179,6 +179,159 @@ input,select,textarea{border-color:#bdb4a3;color-scheme:light}
 input::placeholder,textarea::placeholder{color:#6b6459;opacity:1}
 .row.on{background:#fbf3df}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #7c5a0a;outline-offset:2px}
+
+/* Signed-in customer dashboard: mobile app layout */
+body:has(#app:not(.hidden)):not(.password-recovery){
+ --app-nav:68px;
+ --app-top:env(safe-area-inset-top,0px);
+ --app-bottom:env(safe-area-inset-bottom,0px);
+ --line:#e9e7e2;
+ background:#f3f3f1;
+}
+html:has(body:has(#app:not(.hidden)):not(.password-recovery)){background:#f3f3f1;scroll-padding-top:calc(88px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}
+body:has(#app:not(.hidden)):not(.password-recovery)>header{
+ position:sticky;top:0;z-index:40;display:grid;grid-template-columns:58px minmax(0,1fr);
+ column-gap:12px;align-items:center;text-align:left;background:#ffffff;
+ padding:calc(8px + var(--app-top)) max(16px,env(safe-area-inset-right,0px),calc((100% - 520px)/2 + 16px)) 8px max(16px,env(safe-area-inset-left,0px),calc((100% - 520px)/2 + 16px));
+ border-bottom:1px solid #e8e6e1;
+}
+body:has(#app:not(.hidden)):not(.password-recovery)>header .logo{grid-column:1;grid-row:1 / span 2;width:58px;height:61px;margin:0;transform:none}
+body:has(#app:not(.hidden)):not(.password-recovery)>header h1{grid-column:2;grid-row:1;align-self:end;color:#211f1b;font-size:17px;font-weight:750;letter-spacing:.065em;line-height:1.25}
+body:has(#app:not(.hidden)):not(.password-recovery)>header .tag{grid-column:2;grid-row:2;align-self:start;margin:3px 0 0;font-size:12px;font-style:normal;line-height:1.3;color:#625d55}
+body:has(#app:not(.hidden)):not(.password-recovery)>main{padding:16px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+body:has(#app:not(.hidden)):not(.password-recovery)>footer{padding:12px 16px calc(var(--app-nav) + 100px + var(--app-bottom))}
+body:has(#app:not(.hidden)):not(.password-recovery) nav#roleNav{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;padding:4px;background:#fff;border:1px solid var(--line);border-radius:12px}
+body:has(#app:not(.hidden)):not(.password-recovery) nav#roleNav a{border:0;min-height:44px;border-radius:9px;font-size:13px}
+body:has(#app:not(.hidden)):not(.password-recovery) #allEntrances{margin:4px 0 10px;min-height:44px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .card{padding:16px;margin:0 0 16px;background:#fff;border:1px solid #ebe9e4;border-radius:16px;box-shadow:0 2px 10px rgba(30,28,24,.055),0 1px 2px rgba(30,28,24,.025)}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .card>h2{font-size:17px;font-weight:700;line-height:1.35;color:#211f1b;margin:0 0 6px;letter-spacing:-.01em}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .card>p.small{font-size:13px;line-height:1.5;margin:4px 0 10px;color:#625d55}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .card>:last-child{margin-bottom:0}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .msg:empty{display:none}
+
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-intro{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;
+ padding:16px 16px 0;background:#fff;border-color:#ebe9e4;position:relative;overflow:hidden;
+}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-intro::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--gold)}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-kicker{grid-column:1;grid-row:1;align-self:center;margin:0;font-size:11px;letter-spacing:.1em;color:#7c5a0a}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #logout{grid-column:2;grid-row:1;justify-self:end;width:auto;min-height:36px;margin:-6px 0 2px;padding:5px 11px;border:1px solid #e7e3d9;border-radius:20px;background:#fff;color:#3f3a31;font-size:12px;font-weight:600;position:relative}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #logout::after{content:"";position:absolute;inset:-5px 0}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-intro h2{grid-column:1 / -1;grid-row:2;font-size:23px;line-height:1.25;letter-spacing:-.02em;margin:3px 0 4px;overflow-wrap:anywhere}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-account{display:contents}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #who{grid-column:1 / -1;grid-row:3;font-size:13px;color:#625d55;min-width:0}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-stats{grid-column:1 / -1;grid-row:4;gap:0;margin-top:14px;border-top:1px solid #efede8}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-stats button{border:0;border-radius:0;background:transparent;padding:12px 4px;min-height:66px;font-size:12px;color:#625d55;font-weight:500}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-stats button+button{border-left:1px solid #efede8}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-stats b{font-size:22px;line-height:1.15;color:#211f1b;margin-bottom:3px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #registrationNotice{border-color:#dfc58e;box-shadow:inset 0 3px 0 var(--gold),0 2px 10px rgba(30,28,24,.055)}
+
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs{
+ position:fixed;top:auto;bottom:0;left:0;right:0;z-index:50;
+ width:100%;max-width:520px;height:calc(var(--app-nav) + var(--app-bottom));
+ margin:0 auto;padding:0 env(safe-area-inset-right,0px) var(--app-bottom) env(safe-area-inset-left,0px);
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;
+ background:#fff;border:0;border-top:1px solid #e5e3dd;border-radius:0;
+ box-shadow:0 -4px 18px rgba(30,28,24,.07);
+}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs button{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ height:100%;min-height:0;margin:0;padding:7px 2px 5px;border:0;border-radius:0;
+ background:transparent;color:#625d55;font-size:12px;font-weight:500;line-height:1.2;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs .nav-icon{display:flex;align-items:center;justify-content:center;width:48px;height:30px;border-radius:15px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs svg{display:block;width:21px;height:21px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs button[aria-selected=true]{background:transparent;color:#795609;font-weight:700}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs button[aria-selected=true] .nav-icon{background:#f4e5bd;color:#795609}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs button[aria-selected=true]::after{content:"";position:absolute;bottom:0;left:50%;width:32px;height:3px;transform:translateX(-50%);border-radius:3px 3px 0 0;background:var(--gold)}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs button:focus-visible{outline-offset:-3px}
+
+body:has(#app:not(.hidden)):not(.password-recovery) #services{margin:10px 0 0;border-top:1px solid #efede8}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #services:empty{border-top:0}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #services .row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;margin:0 -4px;padding:0 44px 0 8px;border:0;border-bottom:1px solid #efede8;border-radius:0;background:#fff}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #services .row:last-child{border-bottom:0;border-radius:0 0 10px 10px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #services .row.on{background:#fcf4df;border-color:#efdfb8;border-radius:10px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #services .row label{align-self:stretch;display:flex;min-width:0;min-height:53px;padding:12px 0;margin:0;font-size:15px;font-weight:500;line-height:1.35;overflow-wrap:anywhere;cursor:pointer}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #services .row label::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #services .row .p{font-size:14px;font-weight:650;color:#211f1b}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #services .row input[type=checkbox]{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:2}
+
+body:has(#app:not(.hidden)):not(.password-recovery) #app #services input[type=checkbox],
+body:has(#app:not(.hidden)):not(.password-recovery) #app #customerBook input[name=loc],
+body:has(#app:not(.hidden)):not(.password-recovery) #app #barberOptions input[type=radio],
+body:has(#app:not(.hidden)):not(.password-recovery) #app .payment-option input{
+ appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;
+ width:22px;height:22px;min-width:22px;min-height:22px;flex:none;padding:0;margin:0;
+ border:1.5px solid #948c7e;border-radius:50%;background:#fff;cursor:pointer;
+}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #services input[type=checkbox]:checked,
+body:has(#app:not(.hidden)):not(.password-recovery) #app #customerBook input[name=loc]:checked,
+body:has(#app:not(.hidden)):not(.password-recovery) #app #barberOptions input[type=radio]:checked,
+body:has(#app:not(.hidden)):not(.password-recovery) #app .payment-option input:checked{background:#c9a24b;border-color:#b48e35}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #services input[type=checkbox]:checked::after{content:"";width:10px;height:6px;border-left:2px solid #211f1b;border-bottom:2px solid #211f1b;transform:translateY(-1px) rotate(-45deg)}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #customerBook input[name=loc]:checked::after,
+body:has(#app:not(.hidden)):not(.password-recovery) #app #barberOptions input[type=radio]:checked::after,
+body:has(#app:not(.hidden)):not(.password-recovery) #app .payment-option input:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:#211f1b}
+
+body:has(#app:not(.hidden)):not(.password-recovery) #app #customerBook>.card>.row{position:relative;padding:0 12px;min-height:52px;margin:8px 0;border-color:#e9e7e2;border-radius:12px;background:#fff}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #customerBook>.card>.row:has(input:checked){border-color:#c9a24b;background:#fcf4df}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #customerBook>.card>.row label{align-self:stretch;min-height:50px;padding:10px 0;gap:12px;font-size:15px;font-weight:500;cursor:pointer}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #customerBook>.card>.row label::after{content:"";position:absolute;inset:0;border-radius:12px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #customerBook>.card>.row input{position:relative;z-index:1}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .choice{padding:12px;margin:8px 0;border-color:#e9e7e2;border-radius:12px;background:#fff}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .choice.on{border-color:#c9a24b;background:#fcf4df}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .choice label{gap:12px;font-size:15px;font-weight:500;min-height:28px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .choice .detail{margin:4px 0 0;padding-left:34px;font-size:13px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .payment-options{gap:8px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .payment-option{align-items:center;padding:12px;min-height:60px;border-color:#e9e7e2}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .payment-option:has(input:checked){border-color:#c9a24b;background:#fcf4df}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .payment-option strong{font-size:15px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app label{color:#4e4940;font-weight:500}
+body:has(#app:not(.hidden)):not(.password-recovery) #app input:not([type=checkbox]):not([type=radio]),body:has(#app:not(.hidden)):not(.password-recovery) #app select,body:has(#app:not(.hidden)):not(.password-recovery) #app textarea{background:#fff;border:1px solid #c8c3b8;border-radius:10px;font-size:16px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #when{margin-top:8px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #submit{min-height:50px;margin-top:16px;font-size:15px;border-radius:11px;box-shadow:0 2px 5px rgba(124,90,10,.12)}
+body:has(#app:not(.hidden)):not(.password-recovery) #app button.secondary:not(#logout){border-color:#d6c49e;background:#fff}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .review-booking,body:has(#app:not(.hidden)):not(.password-recovery) #app .shop-info{background:#f8f8f6;border-color:#ecebe7;border-radius:12px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .review-booking .tot{padding:4px 0;margin:0}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #customerBook .tot.big{font-size:18px;color:#211f1b;margin:10px 0;padding-top:12px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .shop-name{color:#211f1b;font-size:16px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .shop-button{border-radius:10px;background:#fff}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .shop-button.primary{background:var(--gold);color:#111}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .directory-card,body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-booking{border:1px solid #eceae5;border-radius:12px;padding:14px;margin:12px 0 0;background:#fff;color:#211f1b}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .directory-avatar{border:0;background:#f7edcf}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .approved-tag{border:0}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #refreshBarbers{width:auto;padding:6px 0;min-height:44px;font-size:13px;text-align:left;margin:4px 0 0}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-booking .badge{background:#f8f8f6;font-weight:600}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-booking .badge.pending{background:#fcf4df}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-booking .badge.confirmed,body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-booking .badge.completed{background:#eef8f0}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-booking .detail{line-height:1.5}
+
+/* Keep the free Netlify badge visible without covering the bottom navigation. */
+body:has(#app:not(.hidden)):not(.password-recovery) #nl-hud-frame,body:has(#app:not(.hidden)):not(.password-recovery) #nl-badge-frame{bottom:calc(var(--app-nav) + var(--app-bottom))!important}
+
+/* Safe areas on the other customer-page screens, when the phone reports them. */
+body:not(:has(#app:not(.hidden)))>header,body.password-recovery>header{padding-top:calc(24px + env(safe-area-inset-top,0px))}
+body:not(:has(#app:not(.hidden)))>footer{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+
+@media(max-width:350px){
+ body:has(#app:not(.hidden)):not(.password-recovery)>header{grid-template-columns:48px minmax(0,1fr);column-gap:10px}
+ body:has(#app:not(.hidden)):not(.password-recovery)>header .logo{width:48px;height:51px}
+ body:has(#app:not(.hidden)):not(.password-recovery)>header h1{font-size:15px}
+ body:has(#app:not(.hidden)):not(.password-recovery) #app .card{padding:13px}
+ body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-intro{padding:15px 13px 0}
+ body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-intro h2{font-size:21px}
+ body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-stats button{font-size:11px;padding-left:2px;padding-right:2px}
+}
+@media(min-width:521px){
+ body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs{border-left:1px solid #e5e3dd;border-right:1px solid #e5e3dd}
+}
+
+/* Balance navigation and account columns so labels fit on one line. */
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-stats{grid-template-columns:.85fr .85fr 1.3fr}
+body:has(#app:not(.hidden)):not(.password-recovery) nav#roleNav.owner-visible{grid-template-columns:.8fr .8fr 1.4fr}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .choice:has(.choice-barber-photo) .detail{padding-left:86px}
+body:not(:has(#app:not(.hidden))){padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 </style>
 <script>
 window.austinRecovery=(function(){
@@ -272,9 +425,8 @@ window.austinRecovery=(function(){
 </section>
 <section id="app" class="hidden">
 <div class="card customer-intro">
-<p class="customer-kicker">Customer dashboard</p>
-<h2>Your next visit starts here</h2>
-<p class="small" style="margin:0">Choose your services, pick a barber, and visit the shop or book home service.</p>
+<p class="customer-kicker">Customer account</p>
+<h2 id="customerGreeting">Welcome back</h2>
 <div class="customer-account"><span id="who" class="small" style="overflow-wrap:anywhere"></span><button class="secondary" id="logout">Log out</button></div>
 <div class="customer-stats">
 <button type="button" data-customer-go="bookings"><b id="customerUpcoming">0</b>Upcoming</button>
@@ -288,10 +440,10 @@ window.austinRecovery=(function(){
 </div>
 
 <div class="customer-tabs" role="tablist" aria-label="Customer dashboard">
-<button type="button" role="tab" id="ctBook" aria-controls="customerBook" aria-selected="true" data-customer-tab="book">Book</button>
-<button type="button" role="tab" id="ctBarbers" aria-controls="customerBarberPanel" aria-selected="false" data-customer-tab="barbers">Barbers</button>
-<button type="button" role="tab" id="ctBookings" aria-controls="customerBookings" aria-selected="false" data-customer-tab="bookings">Bookings</button>
-<button type="button" role="tab" id="ctShop" aria-controls="customerShop" aria-selected="false" data-customer-tab="shop">Shop</button>
+<button type="button" role="tab" id="ctBook" aria-controls="customerBook" aria-selected="true" data-customer-tab="book"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></span><span>Book</span></button>
+<button type="button" role="tab" id="ctBarbers" aria-controls="customerBarberPanel" aria-selected="false" data-customer-tab="barbers"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.5 15.5M20 20 8.5 8.5"/></svg></span><span>Barbers</span></button>
+<button type="button" role="tab" id="ctBookings" aria-controls="customerBookings" aria-selected="false" data-customer-tab="bookings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M9 10h6M9 14h6M9 18h3"/></svg></span><span>Bookings</span></button>
+<button type="button" role="tab" id="ctShop" aria-controls="customerShop" aria-selected="false" data-customer-tab="shop"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 9.5 5 4h14l2 5.5M4 10v10h16V10M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/></svg></span><span>Shop</span></button>
 </div>
 <div id="customerBook" role="tabpanel" aria-labelledby="ctBook">
 <div class="card"><h2>1. Choose services</h2><p class="small">Official prices from Austin Signature. You can choose more than one service.</p><div id="services" class="small">Loading...</div></div>
@@ -474,7 +626,7 @@ function show(session){
   $('allEntrances').classList.toggle('hidden',welcoming);
   $('auth').classList.toggle('hidden',welcoming||!customerSelected||!!session);
   $('app').classList.toggle('hidden',welcoming||!session||accountCheckPending);
-  if(session){$('who').textContent=session.user.email;setTimeout(loadData,0)}
+  if(session){$('who').textContent=session.user.email;const fullName=session.user.user_metadata&&session.user.user_metadata.full_name;const firstName=typeof fullName==='string'?fullName.trim().split(/\s+/)[0]:'';$('customerGreeting').textContent=firstName?'Welcome, '+firstName:'Welcome back';setTimeout(loadData,0)}
 }
 if(new URLSearchParams(location.search).get('register')==='1')$('authSwap').click();
 $('chooseCustomer').onclick=()=>{
@@ -599,7 +751,7 @@ function customerTab(name,scroll=true){
  for(const [key,id] of Object.entries(panels))$(id).classList.toggle('hidden',key!==name);
  document.querySelectorAll('[data-customer-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.customerTab===name)));
  if(name==='barbers')renderDirectory();
- if(scroll)document.querySelector('.customer-tabs').scrollIntoView({behavior:'smooth',block:'start'});
+ if(scroll)window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
 document.querySelectorAll('[data-customer-tab]').forEach(b=>b.addEventListener('click',()=>customerTab(b.dataset.customerTab)));
 document.querySelectorAll('[data-customer-go]').forEach(b=>b.addEventListener('click',()=>{
