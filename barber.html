@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
 <title>Barber dashboard | Austin Signature</title>
@@ -154,6 +154,140 @@ input::placeholder,textarea::placeholder{color:#6b6459;opacity:1}
 .row.on{background:#fbf3df}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #7c5a0a;outline-offset:2px}
 .bd-tabs button[aria-selected=true] .bd-count{background:#ffffff;color:#211f1b}
+.staff-tagline,.staff-website{display:none}
+
+/* Signed-in staff dashboard: mobile app layout */
+body:has(#app:not(.hidden)):not(.password-recovery){
+ --app-nav:68px;
+ --app-top:env(safe-area-inset-top,0px);
+ --app-bottom:env(safe-area-inset-bottom,0px);
+ --line:#e9e7e2;
+ background:#f3f3f1;color:#211f1b;
+}
+html:has(body:has(#app:not(.hidden)):not(.password-recovery)){background:#f3f3f1;scroll-padding-top:calc(88px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}
+body:has(#app:not(.hidden)):not(.password-recovery)>header{
+ position:sticky;top:0;z-index:40;display:grid;grid-template-columns:58px minmax(0,1fr);
+ column-gap:12px;align-items:center;text-align:left;background:#ffffff;
+ padding:calc(8px + var(--app-top)) max(16px,env(safe-area-inset-right,0px),calc((100% - 520px)/2 + 16px)) 8px max(16px,env(safe-area-inset-left,0px),calc((100% - 520px)/2 + 16px));
+ border-bottom:1px solid #e8e6e1;
+}
+body:has(#app:not(.hidden)):not(.password-recovery)>header .logo{grid-column:1;grid-row:1 / span 2;width:58px;height:61px;margin:0;transform:none}
+body:has(#app:not(.hidden)):not(.password-recovery)>header h1{grid-column:2;grid-row:1;align-self:end;color:#211f1b;font-size:17px;font-weight:750;letter-spacing:.065em;line-height:1.25}
+body:has(#app:not(.hidden)):not(.password-recovery)>header .tag{grid-column:2;grid-row:2;align-self:start;margin:3px 0 0;font-size:12px;font-style:normal;line-height:1.3;color:#625d55}
+body:has(#app:not(.hidden)):not(.password-recovery)>header .tag:not(.staff-tagline){display:none}
+body:has(#app:not(.hidden)):not(.password-recovery)>header .staff-tagline{display:block}
+body:has(#app:not(.hidden)):not(.password-recovery)>main{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(var(--app-nav) + 112px + var(--app-bottom)) max(16px,env(safe-area-inset-left,0px))}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .card{padding:16px;margin:0 0 16px;background:#fff;border:1px solid #ebe9e4;border-radius:16px;box-shadow:0 2px 10px rgba(30,28,24,.055),0 1px 2px rgba(30,28,24,.025)}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .card>h2{font-size:17px;font-weight:700;line-height:1.35;color:#211f1b;margin:0 0 6px;letter-spacing:-.01em}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .card>p.small{font-size:13px;line-height:1.5;margin:4px 0 10px;color:#625d55}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .card>:last-child{margin-bottom:0}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .msg:empty{display:none}
+body:has(#app:not(.hidden)):not(.password-recovery) #notice:empty{display:none}
+body:has(#app:not(.hidden)):not(.password-recovery) #notice{margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #ebe9e4}
+body:has(#app:not(.hidden)):not(.password-recovery) #logout{width:auto;min-height:36px;margin:0;padding:5px 11px;border:1px solid #e7e3d9;border-radius:20px;background:#fff;color:#3f3a31;font-size:12px;font-weight:600;position:relative}
+body:has(#app:not(.hidden)):not(.password-recovery) #logout::after{content:"";position:absolute;inset:-5px 0}
+body:has(#app:not(.hidden)):not(.password-recovery) #app label{color:#4e4940;font-weight:500}
+body:has(#app:not(.hidden)):not(.password-recovery) #app input:not([type=checkbox]):not([type=radio]),body:has(#app:not(.hidden)):not(.password-recovery) #app select,body:has(#app:not(.hidden)):not(.password-recovery) #app textarea{background:#fff;border:1px solid #c8c3b8;border-radius:10px;font-size:16px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app button.secondary:not(#logout){border-color:#d6c49e;background:#fff}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .badge{border-color:#ece8df}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs{
+ position:fixed;top:auto;bottom:0;left:0;right:0;z-index:50;
+ width:100%;max-width:520px;height:calc(var(--app-nav) + var(--app-bottom));
+ margin:0 auto;padding:0 env(safe-area-inset-right,0px) var(--app-bottom) env(safe-area-inset-left,0px);
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;
+ background:#fff;border:0;border-top:1px solid #e5e3dd;border-radius:0;
+ box-shadow:0 -4px 18px rgba(30,28,24,.07);
+}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs button{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ height:100%;min-height:0;margin:0;padding:7px 2px 5px;border:0;border-radius:0;
+ background:transparent;color:#625d55;font-size:12px;font-weight:500;line-height:1.2;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs .nav-icon{position:relative;display:flex;align-items:center;justify-content:center;width:48px;height:30px;border-radius:15px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs svg{display:block;width:21px;height:21px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs button[aria-selected=true],body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs button[aria-pressed=true]{background:transparent;color:#795609;font-weight:700}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs button[aria-selected=true] .nav-icon,body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs button[aria-pressed=true] .nav-icon{background:#f4e5bd;color:#795609}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs button[aria-selected=true]::after,body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs button[aria-pressed=true]::after{content:"";position:absolute;bottom:0;left:50%;width:32px;height:3px;transform:translateX(-50%);border-radius:3px 3px 0 0;background:var(--gold)}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs button:focus-visible{outline-offset:-3px}
+/* Keep the free Netlify badge visible without covering the bottom navigation. */
+body:has(#app:not(.hidden)):not(.password-recovery) #nl-hud-frame,body:has(#app:not(.hidden)):not(.password-recovery) #nl-badge-frame{bottom:calc(var(--app-nav) + var(--app-bottom))!important}
+
+body:has(#app:not(.hidden)):not(.password-recovery) #app>.card:first-child{
+ position:relative;overflow:hidden;padding:16px 16px 0;
+ display:grid;grid-template-columns:56px minmax(0,1fr) auto;column-gap:12px;
+}
+body:has(#app:not(.hidden)):not(.password-recovery) #app>.card:first-child::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--gold)}
+body:has(#app:not(.hidden)):not(.password-recovery) #app>.card:first-child>.bd-profile,
+body:has(#app:not(.hidden)):not(.password-recovery) #app>.card:first-child>.bd-profile>.bd-identity,
+body:has(#app:not(.hidden)):not(.password-recovery) #app>.card:first-child>.bd-account{display:contents}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #bdAvatar{grid-column:1;grid-row:1 / span 3;align-self:center;width:56px;height:56px;border-color:#efe0b8;background:#f7edcf;font-size:18px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #bdAvatar+.bd-identity .bd-kicker{grid-column:2;grid-row:1;align-self:center}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #bdName{grid-column:2 / -1;grid-row:2;font-size:23px;line-height:1.25;letter-spacing:-.02em;margin:2px 0 4px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #bdStatus{grid-column:2 / -1;grid-row:3;justify-self:start}
+body:has(#app:not(.hidden)):not(.password-recovery) #app>.card:first-child #logout{grid-column:3;grid-row:1;justify-self:end;margin:-6px 0 2px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #who{grid-column:1 / -1;grid-row:4;margin-top:12px;font-size:13px;color:#625d55}
+body:has(#app:not(.hidden)):not(.password-recovery) #app>.card:first-child:not(:has(#bdStats:not(.hidden))){padding-bottom:16px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-stats{grid-column:1 / -1;grid-row:5;grid-template-columns:.85fr 1.3fr .85fr;gap:0;margin:14px -16px 0;border-top:1px solid #efede8}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-stats button{margin:0;border:0;border-radius:0;background:transparent;padding:12px 4px;min-height:66px;font-size:12px;color:#625d55;font-weight:500}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-stats button+button{border-left:1px solid #efede8}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-stats b{font-size:22px;line-height:1.15;color:#211f1b;margin-bottom:3px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs .nav-label{display:flex;align-items:center;justify-content:center}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs .bd-count{position:absolute;top:2px;left:calc(50% + 9px);margin:0;min-width:18px;height:18px;padding:0 4px;background:#c9a24b;color:#211f1b;border:2px solid #fff;font-size:10px;font-weight:700;line-height:1}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs button[aria-selected=true] .bd-count{background:#c9a24b;color:#211f1b}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-top h2{font-size:17px;font-weight:700;line-height:1.35;color:#211f1b;margin:0 0 6px;letter-spacing:-.01em}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-filters{margin-top:10px;flex-wrap:wrap;overflow-x:visible}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-filters button{background:#fff;border-color:#e5e1d8;border-radius:24px;color:#4e4940;min-height:40px;padding:7px 12px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-filters button[aria-pressed=true]{border-color:#c9a24b;color:#795609;background:#fcf4df;font-weight:600}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-booking,body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-alert{border:1px solid #eceae5;border-radius:12px;padding:14px;margin:12px 0 0;background:#fff;color:#211f1b}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-alert.unread{border-color:#dfc58e;background:#fcf4df}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-status.pending{background:#fcf4df}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-banner{border-color:#dfc58e;background:#fffdf7;box-shadow:inset 0 3px 0 var(--gold),0 2px 10px rgba(30,28,24,.055)}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-section{border-top-color:#efede8}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-section h3{color:#211f1b}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-avatar{background:#f7edcf}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-links a{border-radius:10px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #refresh{color:#795609;font-size:13px;min-height:44px;margin:0}
+body:has(#app:not(.hidden)):not(.password-recovery) #barberShopLocation{padding:16px;margin:16px 0 0;background:#fff;border:1px solid #ebe9e4;border-radius:16px;box-shadow:0 2px 10px rgba(30,28,24,.055),0 1px 2px rgba(30,28,24,.025)}
+body:has(#app:not(.hidden)):not(.password-recovery) #barberShopLocation>h2{font-size:17px;font-weight:700;color:#211f1b;margin:0 0 6px}
+body:has(#app:not(.hidden)):not(.password-recovery) #barberShopLocation .shop-info{background:#f8f8f6;border-color:#ecebe7;border-radius:12px}
+body:has(#app:not(.hidden)):not(.password-recovery) #barberShopLocation .shop-name{color:#211f1b;font-size:16px}
+body:has(#app:not(.hidden)):not(.password-recovery) #barberShopLocation .shop-button{border-radius:10px;background:#fff}
+body:has(#app:not(.hidden)):not(.password-recovery) #barberShopLocation .shop-button.primary{background:var(--gold);color:#111}
+body:has(#app:not(.hidden)):not(.password-recovery)>main{display:flex;flex-direction:column}
+body:has(#app:not(.hidden)):not(.password-recovery)>main>#app{display:contents}
+body:has(#app:not(.hidden)):not(.password-recovery)>main>*:not(.hidden){order:0}
+body:has(#app:not(.hidden)):not(.password-recovery) #barberShopLocation{order:1}
+body:has(#app:not(.hidden)):not(.password-recovery) #app>#refresh{order:2}
+body:has(#app:not(.hidden)):not(.password-recovery).signed-in-owner nav#roleNav{grid-template-columns:.8fr .8fr 1.4fr;gap:4px;margin:0;padding:4px;background:#fff;border:1px solid var(--line);border-radius:12px}
+body:has(#app:not(.hidden)):not(.password-recovery).signed-in-owner nav#roleNav a{border:0;min-height:44px;border-radius:9px;font-size:13px}
+body:has(#app:not(.hidden)):not(.password-recovery).signed-in-owner .back-home{margin:4px 0 10px;min-height:44px}
+
+@media(max-width:350px){
+body:has(#app:not(.hidden)):not(.password-recovery)>header{grid-template-columns:48px minmax(0,1fr);column-gap:10px}
+body:has(#app:not(.hidden)):not(.password-recovery)>header .logo{width:48px;height:51px}
+body:has(#app:not(.hidden)):not(.password-recovery)>header h1{font-size:15px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .card{padding:13px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .account,body:has(#app:not(.hidden)):not(.password-recovery) #app>.card:first-child{padding:15px 13px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app>.card:first-child:has(>.bd-profile){grid-template-columns:46px minmax(0,1fr) auto;column-gap:9px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app>.card:first-child:has(#bdStats:not(.hidden)){padding-bottom:0}
+body:has(#app:not(.hidden)):not(.password-recovery) #app #bdAvatar{width:46px;height:46px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .account h2,body:has(#app:not(.hidden)):not(.password-recovery) #app #bdName{font-size:21px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .account .staff-website{margin:12px -13px -15px;padding-left:13px;padding-right:13px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-stats{margin-left:-13px;margin-right:-13px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-stats button{font-size:11px;padding-left:2px;padding-right:2px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs button{font-size:11px}
+body:has(#app:not(.hidden)):not(.password-recovery) #owner .stat{grid-template-columns:minmax(0,1fr);gap:2px;padding:9px 10px}
+body:has(#app:not(.hidden)):not(.password-recovery) #owner .stat b,body:has(#app:not(.hidden)):not(.password-recovery) #owner .stat strong,body:has(#app:not(.hidden)):not(.password-recovery) #owner .stat span{grid-column:1;grid-row:auto}
+body:has(#app:not(.hidden)):not(.password-recovery) #owner .stat b{text-align:left;font-size:20px}
+}
+@media(min-width:521px){
+body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs{border-left:1px solid #e5e3dd;border-right:1px solid #e5e3dd}
+}
+
+/* Safe areas on signed-out and password recovery screens. */
+body:not(:has(#app:not(.hidden)))>header,body.password-recovery>header{padding-top:calc(24px + env(safe-area-inset-top,0px))}
+body:not(:has(#app:not(.hidden))),body.password-recovery{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
 <script>
 window.austinRecovery=(function(){
@@ -179,7 +313,7 @@ window.austinRecovery=(function(){
 </script>
 </head>
 <body class="auth-pending">
-<header><img class="logo"  alt="Austin Signature logo" src="logo-straight.png"><h1>Austin Signature</h1><p class="tag" id="barberHeaderTag">Barber entrance</p></header>
+<header><img class="logo"  alt="Austin Signature logo" src="logo-straight.png"><h1>Austin Signature</h1><p class="tag" id="barberHeaderTag">Barber entrance</p><p class="tag staff-tagline">Clean Fades, Real Signature Style.</p></header>
 <main>
 <nav class="role-nav" id="roleNav" aria-label="Choose your entrance">
 <a id="customerLink" href="./?as=customer">Customer</a>
@@ -243,10 +377,10 @@ window.austinRecovery=(function(){
 <div class="card bd-banner hidden" id="bdBanner" role="status"><strong>New booking update</strong><p class="small" style="margin:4px 0 0" id="bdBannerText"></p><button type="button" class="secondary" id="bdBannerOpen">View alerts</button></div>
 
 <nav class="bd-tabs" id="bdTabs" role="tablist" aria-label="Barber dashboard">
-<button type="button" role="tab" data-bd-tab="bookings" aria-controls="bdBookings" aria-selected="false">Bookings</button>
-<button type="button" role="tab" data-bd-tab="alerts" aria-controls="bdAlerts" aria-selected="false">Alerts<span class="bd-count hidden" id="bdAlertCount"></span></button>
-<button type="button" role="tab" data-bd-tab="profile" aria-controls="bdProfile" aria-selected="true">Profile</button>
-<button type="button" role="tab" data-bd-tab="shop" aria-controls="barberShopLocation" aria-selected="false">Shop</button>
+<button type="button" role="tab" data-bd-tab="bookings" aria-controls="bdBookings" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M9 10h6M9 14h6M9 18h3"/></svg></span><span class="nav-label">Bookings</span></button>
+<button type="button" role="tab" data-bd-tab="alerts" aria-controls="bdAlerts" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span class="nav-label">Alerts<span class="bd-count hidden" id="bdAlertCount"></span></span></button>
+<button type="button" role="tab" data-bd-tab="profile" aria-controls="bdProfile" aria-selected="true"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="nav-label">Profile</span></button>
+<button type="button" role="tab" data-bd-tab="shop" aria-controls="barberShopLocation" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 9.5 5 4h14l2 5.5M4 10v10h16V10M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/></svg></span><span class="nav-label">Shop</span></button>
 </nav>
 
 <section id="bdBookings" role="tabpanel" class="hidden">
@@ -413,7 +547,7 @@ function bdShowTab(name,scroll=false){
  const panels={bookings:'bdBookings',alerts:'bdAlerts',profile:'bdProfile',shop:'barberShopLocation'};
  for(const [key,id] of Object.entries(panels))hide(id,key!==name);
  document.querySelectorAll('[data-bd-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.bdTab===name)));
- if(scroll){$('bdTabs').scrollIntoView({behavior:'smooth',block:'start'});}
+ if(scroll){window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
 }
 function bdLegacyLayout(){
  if(!sessionUser){
