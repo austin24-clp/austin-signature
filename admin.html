@@ -425,6 +425,10 @@ html body #asSettings button#logout::after{content:none!important;display:none!i
 #asSettings .as-main-msg{padding:10px 20px 0}
 #asSettings .as-reset+.as-reset{border-top:1px solid #efede8;margin-top:14px;padding-top:14px}
 @media(min-width:700px){#asSettings .as-view.as-main>.as-list{border-left:1px solid #ebe9e4;border-right:1px solid #ebe9e4;border-radius:16px;overflow:hidden}}
+body select.bank-select,body:has(#app:not(.hidden)):not(.password-recovery) #app select.bank-select{display:block;width:100%;max-width:100%;min-width:0;min-height:48px;padding:12px 44px 12px 12px;border:1px solid var(--gold);border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%237c5a0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/20px 20px;color:var(--text);font-size:16px;line-height:1.4;text-align:left;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;-webkit-appearance:none;appearance:none;touch-action:manipulation;cursor:pointer}
+body select.bank-select:focus{outline:3px solid #e8d29e;outline-offset:1px;border-color:var(--gold-text)}
+body select.bank-select option,body select.bank-select optgroup{background:#fff;color:var(--text);font-size:16px}
+body select.bank-select:disabled{opacity:.65;cursor:default}
 </style>
 <script>
 window.austinRecovery=(function(){
@@ -1137,6 +1141,72 @@ $('customerList').addEventListener('click',async e=>{
  await run('admin_review_customer',{p_profile_id:r.id,p_status:status,p_expected_status:r.status},status==='approved'?'Customer approved.':'Customer registration declined or suspended.');
 });
 /* ---------- Barber payment accounts ---------- */
+const popularBanks=["OPay","PalmPay","Moniepoint MFB"];
+const otherBanks=[
+ "9mobile 9Payment Service Bank",
+ "Access Bank",
+ "Accion Microfinance Bank",
+ "Airtel Smartcash PSB",
+ "ALAT by Wema",
+ "Branch International Finance Company",
+ "Carbon",
+ "Citibank Nigeria",
+ "Ecobank Nigeria",
+ "Eyowo",
+ "FairMoney Microfinance Bank",
+ "FCMB (First City Monument Bank)",
+ "Fidelity Bank",
+ "First Bank of Nigeria",
+ "Flutterwave MFB",
+ "Globus Bank",
+ "GTBank (Guaranty Trust Bank)",
+ "HopePSB",
+ "Jaiz Bank",
+ "Keystone Bank",
+ "Kuda Bank",
+ "LAPO Microfinance Bank",
+ "Lotus Bank",
+ "MTN MoMo PSB",
+ "Nova Commercial Bank",
+ "Optimus Bank",
+ "Paga",
+ "Parallex Bank",
+ "Paystack MFB",
+ "Polaris Bank",
+ "PremiumTrust Bank",
+ "Providus Bank",
+ "RenMoney Microfinance Bank",
+ "Rubies Microfinance Bank",
+ "Signature Bank",
+ "Sparkle Microfinance Bank",
+ "Stanbic IBTC Bank",
+ "Standard Chartered Bank",
+ "Sterling Bank",
+ "Summit Bank",
+ "SunTrust Bank",
+ "TAJBank",
+ "Tatum Bank",
+ "The Alternative Bank",
+ "Titan Trust Bank",
+ "UBA (United Bank for Africa)",
+ "Union Bank of Nigeria",
+ "Unity Bank",
+ "VFD Microfinance Bank",
+ "Wema Bank",
+ "Zenith Bank"
+];
+function bankOptionsHTML(selected='',original=''){
+ selected=String(selected??'');original=String(original??'');
+ const all=[...popularBanks,...otherBanks];
+ const option=(bank,attr='')=>'<option value="'+esc(bank)+'"'+attr+(bank===selected?' selected':'')+'>'+esc(bank)+'</option>';
+ let html='<option value=""'+(selected===''?' selected':'')+'>Select a bank</option>';
+ for(const legacy of new Set([original,selected])){
+   if(legacy&&!all.includes(legacy))html+=option(legacy,' data-saved-bank');
+ }
+ html+='<optgroup label="Popular payment apps">'+popularBanks.map(b=>option(b)).join('')+'</optgroup>';
+ html+='<optgroup label="Other banks (A to Z)">'+otherBanks.map(b=>option(b)).join('')+'</optgroup>';
+ return html;
+}
 let ownerPayData=[],ownerPayVersion=0,ownerPaySession=0,ownerPayBusy=false,ownerPayEditing=new Map();
 function captureOwnerPayEdits(){
  document.querySelectorAll('#ownerPayList [data-pay-edit-form]').forEach(form=>{
@@ -1168,7 +1238,7 @@ function renderOwnerPayments(){
    }else h+='<p class="small">This barber has not added payment details yet.</p>';
    if(edit){
      h+='<form data-pay-edit-form="'+id+'" data-revision="'+esc(edit.revision)+'" autocomplete="off">'
-       +'<label for="ownerPayBank'+i+'">Bank name</label><input id="ownerPayBank'+i+'" name="bank_name" minlength="2" maxlength="80" required value="'+esc(edit.bank_name)+'"'+disabled+'>'
+       +'<label for="ownerPayBank'+i+'">Bank name</label><select id="ownerPayBank'+i+'" class="bank-select" name="bank_name" required'+disabled+'>'+bankOptionsHTML(edit.bank_name,a.bank_name)+'</select>'
        +'<label for="ownerPayName'+i+'">Account name</label><input id="ownerPayName'+i+'" name="account_name" minlength="2" maxlength="100" required value="'+esc(edit.account_name)+'"'+disabled+'>'
        +'<label for="ownerPayNumber'+i+'">Account number</label><input id="ownerPayNumber'+i+'" name="account_number" type="text" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" required value="'+esc(edit.account_number)+'"'+disabled+'>'
        +'<div class="pay-account-actions"><button type="submit"'+disabled+'>Save details</button><button type="button" class="secondary" data-pay-cancel'+disabled+'>Cancel</button></div></form>';
@@ -1279,7 +1349,7 @@ $('ownerPayList').addEventListener('submit',e=>{
  if(ownerPayBusy)return;
  const bank=form.elements.bank_name.value.trim(),name=form.elements.account_name.value.trim(),number=form.elements.account_number.value.trim();
  let error='';
- if(bank.length<2||bank.length>80)error='Enter the bank name (2 to 80 characters).';
+ if(bank.length<2||bank.length>80)error='Select a bank.';
  else if(name.length<2||name.length>100)error='Enter the account name (2 to 100 characters).';
  else if(!/^[0-9]{10}$/.test(number))error='Enter a 10-digit account number.';
  if(error){ownerPayMessage(error,'bad');$('ownerPayMsg').scrollIntoView({block:'center'});return;}

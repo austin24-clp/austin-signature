@@ -354,6 +354,10 @@ html body #asSettings button#logout::after{content:none!important;display:none!i
 #asSettings .as-main-msg{padding:10px 20px 0}
 #asSettings .as-reset+.as-reset{border-top:1px solid #efede8;margin-top:14px;padding-top:14px}
 @media(min-width:700px){#asSettings .as-view.as-main>.as-list{border-left:1px solid #ebe9e4;border-right:1px solid #ebe9e4;border-radius:16px;overflow:hidden}}
+body select.bank-select,body:has(#app:not(.hidden)):not(.password-recovery) #app select.bank-select{display:block;width:100%;max-width:100%;min-width:0;min-height:48px;padding:12px 44px 12px 12px;border:1px solid var(--gold);border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%237c5a0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/20px 20px;color:var(--text);font-size:16px;line-height:1.4;text-align:left;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;-webkit-appearance:none;appearance:none;touch-action:manipulation;cursor:pointer}
+body select.bank-select:focus{outline:3px solid #e8d29e;outline-offset:1px;border-color:var(--gold-text)}
+body select.bank-select option,body select.bank-select optgroup{background:#fff;color:var(--text);font-size:16px}
+body select.bank-select:disabled{opacity:.65;cursor:default}
 </style>
 <script>
 window.austinRecovery=(function(){
@@ -506,7 +510,7 @@ window.austinRecovery=(function(){
 <p class="small">Add the bank account Austin Signature should use to pay you. Only you and the owner can see these details unless the owner allows your customers to see them.</p>
 <div id="bdPaymentStatus" class="pay-account-status hidden" role="status"></div>
 <form id="bdPaymentForm" class="hidden" autocomplete="off">
-<label for="bdPayBank">Bank name</label><input id="bdPayBank" name="bank_name" minlength="2" maxlength="80" autocomplete="off" placeholder="Enter your bank name" required>
+<label for="bdPayBank">Bank name</label><select id="bdPayBank" class="bank-select" name="bank_name" required><option value="" selected>Select a bank</option><optgroup label="Popular payment apps"><option value="OPay">OPay</option><option value="PalmPay">PalmPay</option><option value="Moniepoint MFB">Moniepoint MFB</option></optgroup><optgroup label="Other banks (A to Z)"><option value="9mobile 9Payment Service Bank">9mobile 9Payment Service Bank</option><option value="Access Bank">Access Bank</option><option value="Accion Microfinance Bank">Accion Microfinance Bank</option><option value="Airtel Smartcash PSB">Airtel Smartcash PSB</option><option value="ALAT by Wema">ALAT by Wema</option><option value="Branch International Finance Company">Branch International Finance Company</option><option value="Carbon">Carbon</option><option value="Citibank Nigeria">Citibank Nigeria</option><option value="Ecobank Nigeria">Ecobank Nigeria</option><option value="Eyowo">Eyowo</option><option value="FairMoney Microfinance Bank">FairMoney Microfinance Bank</option><option value="FCMB (First City Monument Bank)">FCMB (First City Monument Bank)</option><option value="Fidelity Bank">Fidelity Bank</option><option value="First Bank of Nigeria">First Bank of Nigeria</option><option value="Flutterwave MFB">Flutterwave MFB</option><option value="Globus Bank">Globus Bank</option><option value="GTBank (Guaranty Trust Bank)">GTBank (Guaranty Trust Bank)</option><option value="HopePSB">HopePSB</option><option value="Jaiz Bank">Jaiz Bank</option><option value="Keystone Bank">Keystone Bank</option><option value="Kuda Bank">Kuda Bank</option><option value="LAPO Microfinance Bank">LAPO Microfinance Bank</option><option value="Lotus Bank">Lotus Bank</option><option value="MTN MoMo PSB">MTN MoMo PSB</option><option value="Nova Commercial Bank">Nova Commercial Bank</option><option value="Optimus Bank">Optimus Bank</option><option value="Paga">Paga</option><option value="Parallex Bank">Parallex Bank</option><option value="Paystack MFB">Paystack MFB</option><option value="Polaris Bank">Polaris Bank</option><option value="PremiumTrust Bank">PremiumTrust Bank</option><option value="Providus Bank">Providus Bank</option><option value="RenMoney Microfinance Bank">RenMoney Microfinance Bank</option><option value="Rubies Microfinance Bank">Rubies Microfinance Bank</option><option value="Signature Bank">Signature Bank</option><option value="Sparkle Microfinance Bank">Sparkle Microfinance Bank</option><option value="Stanbic IBTC Bank">Stanbic IBTC Bank</option><option value="Standard Chartered Bank">Standard Chartered Bank</option><option value="Sterling Bank">Sterling Bank</option><option value="Summit Bank">Summit Bank</option><option value="SunTrust Bank">SunTrust Bank</option><option value="TAJBank">TAJBank</option><option value="Tatum Bank">Tatum Bank</option><option value="The Alternative Bank">The Alternative Bank</option><option value="Titan Trust Bank">Titan Trust Bank</option><option value="UBA (United Bank for Africa)">UBA (United Bank for Africa)</option><option value="Union Bank of Nigeria">Union Bank of Nigeria</option><option value="Unity Bank">Unity Bank</option><option value="VFD Microfinance Bank">VFD Microfinance Bank</option><option value="Wema Bank">Wema Bank</option><option value="Zenith Bank">Zenith Bank</option></optgroup></select>
 <label for="bdPayName">Account name</label><input id="bdPayName" name="account_name" minlength="2" maxlength="100" autocomplete="off" placeholder="Name on the bank account" required>
 <label for="bdPayNumber">Account number</label><input id="bdPayNumber" name="account_number" type="text" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" autocomplete="off" placeholder="10-digit account number" required>
 <button type="submit" id="bdPaySave">Save payment account</button>
@@ -1050,7 +1054,81 @@ $('bdRemoveLocation').onclick=async()=>{
 };
 /* ---------- Private barber payment account ---------- */
 let bdPayData=null,bdPayDirty=false,bdPaySaving=false,bdPayVersion=0,bdPaySession=0;
+const popularBanks=["OPay","PalmPay","Moniepoint MFB"];
+const otherBanks=[
+ "9mobile 9Payment Service Bank",
+ "Access Bank",
+ "Accion Microfinance Bank",
+ "Airtel Smartcash PSB",
+ "ALAT by Wema",
+ "Branch International Finance Company",
+ "Carbon",
+ "Citibank Nigeria",
+ "Ecobank Nigeria",
+ "Eyowo",
+ "FairMoney Microfinance Bank",
+ "FCMB (First City Monument Bank)",
+ "Fidelity Bank",
+ "First Bank of Nigeria",
+ "Flutterwave MFB",
+ "Globus Bank",
+ "GTBank (Guaranty Trust Bank)",
+ "HopePSB",
+ "Jaiz Bank",
+ "Keystone Bank",
+ "Kuda Bank",
+ "LAPO Microfinance Bank",
+ "Lotus Bank",
+ "MTN MoMo PSB",
+ "Nova Commercial Bank",
+ "Optimus Bank",
+ "Paga",
+ "Parallex Bank",
+ "Paystack MFB",
+ "Polaris Bank",
+ "PremiumTrust Bank",
+ "Providus Bank",
+ "RenMoney Microfinance Bank",
+ "Rubies Microfinance Bank",
+ "Signature Bank",
+ "Sparkle Microfinance Bank",
+ "Stanbic IBTC Bank",
+ "Standard Chartered Bank",
+ "Sterling Bank",
+ "Summit Bank",
+ "SunTrust Bank",
+ "TAJBank",
+ "Tatum Bank",
+ "The Alternative Bank",
+ "Titan Trust Bank",
+ "UBA (United Bank for Africa)",
+ "Union Bank of Nigeria",
+ "Unity Bank",
+ "VFD Microfinance Bank",
+ "Wema Bank",
+ "Zenith Bank"
+];
+function bankOptionsHTML(selected='',original=''){
+ selected=String(selected??'');original=String(original??'');
+ const all=[...popularBanks,...otherBanks];
+ const option=(bank,attr='')=>'<option value="'+esc(bank)+'"'+attr+(bank===selected?' selected':'')+'>'+esc(bank)+'</option>';
+ let html='<option value=""'+(selected===''?' selected':'')+'>Select a bank</option>';
+ for(const legacy of new Set([original,selected])){
+   if(legacy&&!all.includes(legacy))html+=option(legacy,' data-saved-bank');
+ }
+ html+='<optgroup label="Popular payment apps">'+popularBanks.map(b=>option(b)).join('')+'</optgroup>';
+ html+='<optgroup label="Other banks (A to Z)">'+otherBanks.map(b=>option(b)).join('')+'</optgroup>';
+ return html;
+}
+function setBarberBank(value){
+ const select=$('bdPayBank'),bank=String(value??'');
+ const existing=[...select.querySelectorAll('option[data-saved-bank]')];
+ const legacy=bank&&!popularBanks.includes(bank)&&!otherBanks.includes(bank)?bank:'';
+ if(existing.length!==(legacy?1:0)||(legacy&&existing[0].value!==legacy))select.innerHTML=bankOptionsHTML(bank);
+ select.value=bank;
+}
 function clearBarberPayment(){
+ setBarberBank('');
  bdPaySession++;bdPayVersion++;bdPayData=null;bdPayDirty=false;bdPaySaving=false;
  $('bdPaymentForm').reset();hide('bdPaymentForm');hide('bdPaymentCard');hide('bdPaymentStatus');hide('bdPayRetry');
  $('bdPaymentStatus').textContent='';$('bdPaymentMsg').textContent='';
@@ -1061,7 +1139,7 @@ function paintBarberPayment(data,fill=false){
  if(!data){$('bdPaymentForm').reset();hide('bdPaymentForm');return;}
  hide('bdPaymentForm',false);hide('bdPayRetry');hide('bdPaymentStatus',false);
  if(fill||!bdPayDirty){
-   $('bdPayBank').value=data.bank_name||'';
+   setBarberBank(data.bank_name||'');
    $('bdPayName').value=data.account_name||'';
    $('bdPayNumber').value=data.account_number||'';
    bdPayDirty=false;
@@ -1101,6 +1179,7 @@ async function loadBarberPayment(force=false){
  }
 }
 $('bdPaymentForm').addEventListener('input',()=>{bdPayDirty=true;});
+$('bdPayBank').addEventListener('change',()=>{bdPayDirty=true;});
 $('bdPayRetry').onclick=()=>loadBarberPayment(false);
 $('bdPaymentForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -1110,7 +1189,7 @@ $('bdPaymentForm').addEventListener('submit',async e=>{
  const output=$('bdPaymentMsg');
  delete output.dataset.loadError;
  let error='';
- if(bank.length<2||bank.length>80)error='Enter the bank name (2 to 80 characters).';
+ if(bank.length<2||bank.length>80)error='Select a bank.';
  else if(name.length<2||name.length>100)error='Enter the account name (2 to 100 characters).';
  else if(!/^[0-9]{10}$/.test(number))error='Enter a 10-digit account number.';
  if(error){output.className='msg bad';output.textContent=error;return;}
