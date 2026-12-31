@@ -332,6 +332,9 @@ body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-stats{grid-te
 body:has(#app:not(.hidden)):not(.password-recovery) nav#roleNav.owner-visible{grid-template-columns:.8fr .8fr 1.4fr}
 body:has(#app:not(.hidden)):not(.password-recovery) #app .choice:has(.choice-barber-photo) .detail{padding-left:86px}
 body:not(:has(#app:not(.hidden))){padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.barber-payment-slot:empty{display:none}
+.barber-bank-details{background:#fff;border-color:#e4ded2;border-radius:16px}
+.bank-title{overflow-wrap:anywhere}
 </style>
 <script>
 window.austinRecovery=(function(){
@@ -548,6 +551,84 @@ const sameArea=(a,b)=>{
  return x===y|| (x.split(',')[0].trim()!=='' && x.split(',')[0].trim()===y.split(',')[0].trim());
 };
 
+/* ---------- Optional barber payment details shared by the owner ---------- */
+let customerBarberPayments=new Map(),customerPayVersion=0,customerPaySession=0;
+function customerBarberPaymentHTML(bookingId){
+ const b=customerBookings.find(x=>String(x.id)===String(bookingId));
+ const a=customerBarberPayments.get(String(bookingId));
+ if(!currentUser||!b||!a||String(a.barber_id)!==String(b.barber_id)||b.payment_status!=='unpaid'||!['pending','confirmed','completed'].includes(b.status))return '';
+ const shop=b.payment_method==='transfer'?'':bankDetailsHTML(b);
+ return shop+'<div class="bank-details barber-bank-details"><div class="bank-title">Optional: '+esc(a.barber_name||b.barber_name||'your barber')+'\'s account</div>'
+ +'<p class="small" style="margin:0 0 6px">Austin Signature has shared this barber\'s account for this booking. Paying the shop account above remains the default.</p><dl>'
+ +'<div><dt>Account name</dt><dd>'+esc(a.account_name)+'</dd></div>'
+ +'<div><dt>Account number</dt><dd class="bank-number">'+esc(a.account_number)+'</dd></div>'
+ +'<div><dt>Bank</dt><dd>'+esc(a.bank_name)+'</dd></div></dl>'
+ +'<button type="button" class="secondary copy-account" data-copy-barber-account="'+esc(b.id)+'">Copy barber account number</button>'
+ +'<div class="small copy-status" role="status"></div></div>';
+}
+function paintCustomerBarberPayments(){
+ document.querySelectorAll('#mine [data-barber-payment]').forEach(el=>{
+   const html=customerBarberPaymentHTML(el.dataset.barberPayment);
+   if(el._paymentHTML!==html){el.innerHTML=html;el._paymentHTML=html;}
+ });
+}
+function clearCustomerBarberPayments(resetSession=false){
+ customerPayVersion++;
+ if(resetSession)customerPaySession++;
+ customerBarberPayments=new Map();
+ paintCustomerBarberPayments();
+}
+async function refreshCustomerBarberPayments(){
+ const user=currentUser,session=customerPaySession;
+ if(!user)return false;
+ const v=++customerPayVersion;
+ let next=new Map(),ok=false;
+ try{
+   const {data,error}=await sb.rpc('my_booking_barber_payment_accounts');
+   if(error)throw error;
+   if(Array.isArray(data))next=new Map(data.map(a=>[String(a.booking_id),a]));
+   ok=true;
+ }catch(e){next=new Map();}
+ if(user!==currentUser||session!==customerPaySession||v!==customerPayVersion)return false;
+ customerBarberPayments=next;
+ paintCustomerBarberPayments();
+ return ok;
+}
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-copy-barber-account]');
+ if(!button)return;
+ const id=button.dataset.copyBarberAccount,user=currentUser,session=customerPaySession;
+ const previous=customerBarberPayments.get(id);
+ if(!user||!previous)return;
+ button.disabled=true;
+ const ok=await refreshCustomerBarberPayments();
+ if(user!==currentUser||session!==customerPaySession)return;
+ button.disabled=false;
+ const current=customerBarberPayments.get(id);
+ const box=[...document.querySelectorAll('#mine [data-barber-payment]')].find(el=>el.dataset.barberPayment===id);
+ const status=box&&box.querySelector('[data-copy-barber-account]')?.parentElement.querySelector('.copy-status');
+ if(!ok||!current){
+   if(!status)msg($('mineMsg'),'The barber\'s payment details are no longer available. Please use the shop account.','bad');
+   return;
+ }
+ if(!status)return;
+ try{
+   await navigator.clipboard.writeText(current.account_number);
+   if(user===currentUser&&session===customerPaySession)status.textContent='Barber account number copied.';
+ }catch(err){
+   if(user===currentUser&&session===customerPaySession)status.textContent='Could not copy. Please select the account number above.';
+ }
+});
+setInterval(()=>{
+ if(currentUser&&document.visibilityState!=='hidden'&&customerBookings.some(b=>b.barber_id&&b.payment_status==='unpaid'))refreshCustomerBarberPayments();
+},30000);
+document.addEventListener('visibilitychange',()=>{
+ if(currentUser&&document.visibilityState==='visible'&&customerBookings.length)refreshCustomerBarberPayments();
+});
+window.addEventListener('focus',()=>{
+ if(currentUser&&customerBookings.length)refreshCustomerBarberPayments();
+});
+
 /* ---------- Log in / sign up ---------- */
 $('authSwap').onclick=()=>{
   registering=!registering;
@@ -596,6 +677,7 @@ function show(session){
     selectedBarber='';services=[];barbers=[];customerBookings=[];pricesReady=false;submittingBooking=false;
     myRatings={};ratingsReady=false;ratingApproved=false;ratingsFailed=false;ratingSummaries=null;
     summaryVersion++;mineVersion++;ratingSaving.clear();ratingEditing.clear();ratingFeedback.clear();
+    clearCustomerBarberPayments(true);
     customerBarberContacts={};customerPhotoVersion++;
     Object.values(customerPhotoUrls).forEach(url=>URL.revokeObjectURL(url));customerPhotoUrls={};
     $('directoryList').replaceChildren();
@@ -751,6 +833,7 @@ function customerTab(name,scroll=true){
  for(const [key,id] of Object.entries(panels))$(id).classList.toggle('hidden',key!==name);
  document.querySelectorAll('[data-customer-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.customerTab===name)));
  if(name==='barbers')renderDirectory();
+ if(name==='bookings'&&currentUser&&customerBookings.length)refreshCustomerBarberPayments();
  if(scroll)window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
 document.querySelectorAll('[data-customer-tab]').forEach(b=>b.addEventListener('click',()=>customerTab(b.dataset.customerTab)));
@@ -991,6 +1074,7 @@ async function loadMine(){
     if(user!==currentUser||version!==mineVersion)return;
     if(error)throw error;
     customerBookings=data||[];
+    clearCustomerBarberPayments();
     customerBarberContacts=(!contacts.error&&contacts.data)?Object.fromEntries(contacts.data.map(c=>[c.booking_id,c])):{};
     ratingsFailed=!!ratings.error||!ratings.data;
     ratingsReady=!ratingsFailed;
@@ -1000,7 +1084,8 @@ async function loadMine(){
       for(const r of ratings.data.ratings||[])myRatings[r.booking_id]=r;
     }else ratingApproved=false;
     renderMine();
-  }catch(e){if(user===currentUser&&version===mineVersion){customerBookings=[];renderMine();$('mine').textContent='Could not load your bookings. Please try again.';}}
+    if(customerBookings.some(b=>b.barber_id&&b.payment_status==='unpaid'))refreshCustomerBarberPayments();
+  }catch(e){if(user===currentUser&&version===mineVersion){clearCustomerBarberPayments();customerBookings=[];renderMine();$('mine').textContent='Could not load your bookings. Please try again.';}}
 }
 
 /* ---------- Barber ratings ---------- */
@@ -1145,6 +1230,7 @@ function renderMine(){
       +transport
       +'<div class="small detail">Payment method: '+esc(paymentMethodLabel(b.payment_method))+'</div>'
       +(b.payment_method==='transfer'&&b.payment_status==='unpaid'&&!['rejected','cancelled'].includes(b.status)?bankDetailsHTML(b):'')
+      +'<div class="barber-payment-slot" data-barber-payment="'+esc(b.id)+'">'+customerBarberPaymentHTML(b.id)+'</div>'
       +'<div class="tot" style="margin-top:10px"><b>'+naira(total)+(home&&!hasTransport?' + any extra transport':'')+'</b><span>Payment: '+esc(b.payment_status)+'</span></div>'+bookingRatingHTML(b)+'</article>';
   }).join('');
 }

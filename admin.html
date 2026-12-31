@@ -357,6 +357,21 @@ body:has(#app:not(.hidden)):not(.password-recovery) #app #customersPanel .custom
 @media(min-width:351px) and (max-width:500px){
 body:has(#app:not(.hidden)):not(.password-recovery) #app .filters button{padding:7px 10px;font-size:12px}
 }
+
+.pay-account-status{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f7f3e8;color:#514522;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.pay-account-list{margin:0;padding:0}
+.pay-account-list>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid #ece8df;font-size:14px}
+.pay-account-list dt{color:#655f53;flex:none}
+.pay-account-list dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.pay-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pay-account-actions button{margin-top:12px;padding:10px 8px;min-height:44px;font-size:14px}
+#ownerPayAccounts label.pay-account-toggle{display:flex;align-items:flex-start;gap:10px;min-height:44px;margin:14px 0 4px;color:#211f1b;font-size:14px;font-weight:600;cursor:pointer}
+#ownerPayAccounts .pay-account-toggle input{width:22px;height:22px;min-height:22px;padding:0;margin:1px 0 0;flex:none}
+#ownerPayAccounts h3{margin:0 0 8px;font-size:17px;overflow-wrap:anywhere}
+#ownerPayAccounts .msg:empty,#bdPaymentCard .msg:empty{display:none}
+#bdPaymentCard label,#ownerPayAccounts form label{margin-top:10px}
+.pay-account-hint{margin:4px 0 0;font-size:12px;color:#655f53}
+#ownerPayAccounts .msg.owner-pay-copy{margin-top:6px}
 </style>
 <script>
 window.austinRecovery=(function(){
@@ -478,11 +493,22 @@ window.austinRecovery=(function(){
 <button type="button" data-barber-filter="approved" aria-pressed="false">Approved</button>
 <button type="button" data-barber-filter="suspended" aria-pressed="false">Suspended / declined</button>
 </div>
+<button type="button" class="secondary" id="ownerPayShortcut" style="margin:10px 0">View barber payment accounts</button>
 <div id="barberList"></div>
 </section>
 
 <section id="paymentsPanel" class="hidden">
 <div class="section-head"><div><h2>Payments</h2><p class="small">Check the payment method chosen for each booking. Record a transfer only after verifying that the money was received.</p></div></div>
+<div id="ownerPayAccounts" role="region" aria-labelledby="ownerPayTitle">
+<div class="card">
+<h2 id="ownerPayTitle">Barber payment accounts</h2>
+<p class="small" style="margin-bottom:0">Use these accounts to pay your barbers. Each barber's details stay private unless you allow customers with an unpaid booking with that barber to see them. The shop account remains the default for customers.</p>
+<div id="ownerPayMsg" class="msg" role="status" aria-live="polite"></div>
+<button type="button" id="ownerPayReload" class="secondary hidden">Reload payment accounts</button>
+</div>
+<div id="ownerPayList"></div>
+</div>
+
 <div class="payment-summary" id="paymentSummary"></div>
 <div class="filters" id="paymentFilters">
 <button type="button" data-payment-filter="unpaid" aria-pressed="true">Unpaid</button>
@@ -552,6 +578,7 @@ let registrations=[],unseenCount=0,customerFilter='pending',customerOffset=0;
 let dashboard={bookings:[],barbers:[],booking_count:0,counts:{}},payments=[],offset=0,payOffset=0,version=0,busy=false;
 let activeTab='bookings',barberFilter='all',paymentFilter='unpaid';
 function clearPrivate(){
+ clearOwnerPayments();
  version++;
  ownerBarberDetails=[];Object.values(ownerBarberPhotos).forEach(url=>URL.revokeObjectURL(url));ownerBarberPhotos={};
  hide('owner');
@@ -828,6 +855,7 @@ async function load(success=''){
  if(offset>0&&offset>=data.booking_count){offset=Math.max(0,Math.floor((data.booking_count-1)/30)*30);return load(success);}
  dashboard=data;payments=paymentData;registrations=extra.registrations||[];unseenCount=Number(extra.unseen_bookings||0);render();msg(success,success?'ok':'');
  loadOwnerBarberDetails(user,v);
+ if(!ownerPayBusy)loadOwnerPayments(true);
  }catch(e){
    if(user===sessionUser&&v===version){clearPrivate();msg(errorText(e)+' Use Refresh to try again.','bad');addRetry();}
  }
@@ -843,7 +871,7 @@ function changeFilter(value){
  if(busy)return;
  $('filter').value=value;offset=0;msg('Loading...');load();
 }
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(!busy){activeTab=b.dataset.tab;updateNavigation();window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(!busy){activeTab=b.dataset.tab;updateNavigation();if(activeTab==='payments'&&!ownerPayBusy)loadOwnerPayments(true);window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}});
 $('stats').addEventListener('click',e=>{
  const b=e.target.closest('[data-go]');
  if(!b||busy)return;
@@ -888,6 +916,7 @@ async function run(name,args,success){
  finally{
  busy=false;
  $('owner').querySelectorAll('button,input,select').forEach(el=>el.disabled=false);
+ if(ownerPayData.length){captureOwnerPayEdits();renderOwnerPayments();}
  const count=payments.filter(p=>paymentFilter==='all'||p.payment_status===paymentFilter).length;
  $('prev').disabled=offset===0;
  $('next').disabled=offset+30>=dashboard.booking_count;
@@ -971,6 +1000,164 @@ $('customerList').addEventListener('click',async e=>{
  if(status==='declined'&&!confirm((r.status==='pending'?'Decline this customer registration?':'Suspend this customer?')+' They will not be able to create new bookings. Existing bookings will remain.'))return;
  await run('admin_review_customer',{p_profile_id:r.id,p_status:status,p_expected_status:r.status},status==='approved'?'Customer approved.':'Customer registration declined or suspended.');
 });
+/* ---------- Barber payment accounts ---------- */
+let ownerPayData=[],ownerPayVersion=0,ownerPaySession=0,ownerPayBusy=false,ownerPayEditing=new Map();
+function captureOwnerPayEdits(){
+ document.querySelectorAll('#ownerPayList [data-pay-edit-form]').forEach(form=>{
+   const id=form.dataset.payEditForm;
+   ownerPayEditing.set(id,{
+     bank_name:form.elements.bank_name.value,
+     account_name:form.elements.account_name.value,
+     account_number:form.elements.account_number.value,
+     revision:Number(form.dataset.revision)
+   });
+ });
+}
+function clearOwnerPayments(){
+ ownerPaySession++;ownerPayVersion++;ownerPayData=[];ownerPayBusy=false;ownerPayEditing=new Map();
+ $('ownerPayList').replaceChildren();$('ownerPayMsg').textContent='';hide('ownerPayReload');
+}
+function ownerPayMessage(text,kind=''){
+ $('ownerPayMsg').className='msg '+kind;$('ownerPayMsg').textContent=text;
+}
+function renderOwnerPayments(){
+ const disabled=ownerPayBusy?' disabled':'';
+ $('ownerPayList').innerHTML=ownerPayData.length?ownerPayData.map((a,i)=>{
+   const id=esc(a.barber_id),edit=ownerPayEditing.get(String(a.barber_id));
+   let h='<article class="card" data-owner-pay="'+id+'"><div class="booking-head"><h3>'+esc(a.barber_name||'Barber')+'</h3>'+badge(a.status)+'</div>';
+   if(a.saved){
+     h+='<dl class="pay-account-list"><div><dt>Bank</dt><dd>'+esc(a.bank_name)+'</dd></div>'
+       +'<div><dt>Account name</dt><dd>'+esc(a.account_name)+'</dd></div>'
+       +'<div><dt>Account number</dt><dd>'+esc(a.account_number)+'</dd></div></dl>';
+   }else h+='<p class="small">This barber has not added payment details yet.</p>';
+   if(edit){
+     h+='<form data-pay-edit-form="'+id+'" data-revision="'+esc(edit.revision)+'" autocomplete="off">'
+       +'<label for="ownerPayBank'+i+'">Bank name</label><input id="ownerPayBank'+i+'" name="bank_name" minlength="2" maxlength="80" required value="'+esc(edit.bank_name)+'"'+disabled+'>'
+       +'<label for="ownerPayName'+i+'">Account name</label><input id="ownerPayName'+i+'" name="account_name" minlength="2" maxlength="100" required value="'+esc(edit.account_name)+'"'+disabled+'>'
+       +'<label for="ownerPayNumber'+i+'">Account number</label><input id="ownerPayNumber'+i+'" name="account_number" type="text" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" required value="'+esc(edit.account_number)+'"'+disabled+'>'
+       +'<div class="pay-account-actions"><button type="submit"'+disabled+'>Save details</button><button type="button" class="secondary" data-pay-cancel'+disabled+'>Cancel</button></div></form>';
+   }else{
+     h+='<div class="pay-account-actions">'+(a.saved?'<button type="button" class="secondary" data-pay-copy' + ' aria-label="Copy account number"' + disabled + '>Copy number</button>':'')
+       +'<button type="button" class="secondary" data-pay-edit'+(a.saved?'':' style="grid-column:1 / -1"')+disabled+'>'+(a.saved?'Edit details':'Add details')+'</button></div>';
+   }
+   h+='<label class="pay-account-toggle"><input type="checkbox" role="switch" data-pay-visible'+(a.visible_to_customers?' checked':'')+(!a.saved||ownerPayBusy||edit?' disabled':'')+'><span>Allow customers to see this barber\'s account</span></label>';
+   h+='<p class="pay-account-hint">'+(!a.saved?'Available after payment details are saved.':a.visible_to_customers
+     ?(a.status==='approved'?'On. Customers with an unpaid booking with this barber can see these details.':'On, but customers cannot see these details while this barber is not approved.')
+     :'Off. Only this barber and you can see these details.')+'</p>';
+   h+='<div class="msg owner-pay-copy" role="status"></div></article>';
+   return h;
+ }).join(''):'<div class="card"><p class="small" style="margin:0">No barbers yet.</p></div>';
+}
+async function loadOwnerPayments(preserve=true){
+ const user=sessionUser,session=ownerPaySession;
+ if(!user)return;
+ const v=++ownerPayVersion;
+ try{
+   const data=await rpc('admin_barber_payment_accounts');
+   if(user!==sessionUser||session!==ownerPaySession||v!==ownerPayVersion)return;
+   if(preserve)captureOwnerPayEdits();
+   ownerPayData=Array.isArray(data)?data:[];
+   hide('ownerPayReload');
+   if($('ownerPayMsg').dataset.loadError){ownerPayMessage('');delete $('ownerPayMsg').dataset.loadError;}
+   renderOwnerPayments();
+ }catch(e){
+   if(user!==sessionUser||session!==ownerPaySession||v!==ownerPayVersion)return;
+   captureOwnerPayEdits();
+   ownerPayData=[];
+   $('ownerPayList').replaceChildren();
+   ownerPayMessage('Could not load barber payment accounts. Please try again.','bad');
+   $('ownerPayMsg').dataset.loadError='1';
+   hide('ownerPayReload',false);
+ }
+}
+async function changeOwnerPayment(name,args,success,closeId=null){
+ if(ownerPayBusy||!sessionUser)return;
+ const user=sessionUser,session=ownerPaySession;
+ captureOwnerPayEdits();
+ ownerPayBusy=true;ownerPayVersion++;
+ renderOwnerPayments();ownerPayMessage('Saving...');
+ let successText='',failure='';
+ try{
+   await rpc(name,args);
+   if(user!==sessionUser||session!==ownerPaySession)return;
+   if(closeId!==null)ownerPayEditing.delete(String(closeId));
+   successText=success;
+ }catch(e){
+   if(user!==sessionUser||session!==ownerPaySession)return;
+   failure=errorText(e);
+ }
+ if(user!==sessionUser||session!==ownerPaySession)return;
+ ownerPayBusy=false;
+ const previous=new Map(ownerPayEditing);
+ await loadOwnerPayments(false);
+ if(user!==sessionUser||session!==ownerPaySession)return;
+ ownerPayEditing=previous;
+ if(ownerPayData.length)renderOwnerPayments();
+ if(failure){
+   ownerPayMessage(failure,'bad');
+   hide('ownerPayReload',false);
+ }else if($('ownerPayReload').classList.contains('hidden'))ownerPayMessage(successText,'ok');
+}
+$('ownerPayReload').onclick=async()=>{
+ if(ownerPayBusy)return;
+ ownerPayEditing=new Map();$('ownerPayList').replaceChildren();
+ ownerPayMessage('');
+ await loadOwnerPayments(false);
+};
+$('ownerPayList').addEventListener('click',async e=>{
+ const card=e.target.closest('[data-owner-pay]');
+ if(!card||ownerPayBusy)return;
+ const a=ownerPayData.find(x=>String(x.barber_id)===card.dataset.ownerPay);
+ if(!a)return;
+ const id=String(a.barber_id);
+ if(e.target.closest('[data-pay-edit]')){
+   captureOwnerPayEdits();
+   ownerPayEditing.set(id,{bank_name:a.bank_name||'',account_name:a.account_name||'',account_number:a.account_number||'',revision:a.revision});
+   renderOwnerPayments();
+   const form=[...document.querySelectorAll('[data-pay-edit-form]')].find(f=>f.dataset.payEditForm===id);
+   if(form)form.elements.bank_name.focus({preventScroll:true});
+ }else if(e.target.closest('[data-pay-cancel]')){
+   captureOwnerPayEdits();ownerPayEditing.delete(id);renderOwnerPayments();
+ }else if(e.target.closest('[data-pay-copy]')){
+   const out=card.querySelector('.owner-pay-copy');
+   try{await navigator.clipboard.writeText(a.account_number);out.className='msg ok owner-pay-copy';out.textContent='Account number copied.';}
+   catch(err){out.className='msg bad owner-pay-copy';out.textContent='Could not copy. Please select the account number above.';}
+ }
+});
+$('ownerPayList').addEventListener('change',e=>{
+ const input=e.target.closest('[data-pay-visible]');
+ if(!input)return;
+ const card=input.closest('[data-owner-pay]');
+ const a=ownerPayData.find(x=>String(x.barber_id)===card.dataset.ownerPay);
+ if(!a||ownerPayBusy)return;
+ const visible=input.checked;
+ changeOwnerPayment('admin_set_barber_payment_visibility',
+   {p_barber_id:a.barber_id,p_visible:visible,p_expected_revision:a.revision},
+   visible?'Customers with unpaid bookings with '+(a.barber_name||'this barber')+' can now see these payment details.'
+          :'Customers can no longer see '+(a.barber_name||'this barber')+'\'s payment details.');
+});
+$('ownerPayList').addEventListener('submit',e=>{
+ const form=e.target.closest('[data-pay-edit-form]');
+ if(!form)return;
+ e.preventDefault();
+ if(ownerPayBusy)return;
+ const bank=form.elements.bank_name.value.trim(),name=form.elements.account_name.value.trim(),number=form.elements.account_number.value.trim();
+ let error='';
+ if(bank.length<2||bank.length>80)error='Enter the bank name (2 to 80 characters).';
+ else if(name.length<2||name.length>100)error='Enter the account name (2 to 100 characters).';
+ else if(!/^[0-9]{10}$/.test(number))error='Enter a 10-digit account number.';
+ if(error){ownerPayMessage(error,'bad');$('ownerPayMsg').scrollIntoView({block:'center'});return;}
+ const id=form.dataset.payEditForm;
+ changeOwnerPayment('admin_save_barber_payment_account',{
+   p_barber_id:id,p_bank_name:bank,p_account_name:name,p_account_number:number,p_expected_revision:Number(form.dataset.revision)
+ },'Barber payment details saved.',id);
+});
+$('ownerPayShortcut').onclick=()=>{
+ if(busy)return;
+ activeTab='payments';updateNavigation();
+ $('ownerPayAccounts').scrollIntoView({block:'start'});
+};
+
 start();
 </script>
 <script>

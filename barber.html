@@ -288,6 +288,20 @@ body:has(#app:not(.hidden)):not(.password-recovery) #app .bd-tabs{border-left:1p
 /* Safe areas on signed-out and password recovery screens. */
 body:not(:has(#app:not(.hidden)))>header,body.password-recovery>header{padding-top:calc(24px + env(safe-area-inset-top,0px))}
 body:not(:has(#app:not(.hidden))),body.password-recovery{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+.pay-account-status{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f7f3e8;color:#514522;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.pay-account-list{margin:0;padding:0}
+.pay-account-list>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid #ece8df;font-size:14px}
+.pay-account-list dt{color:#655f53;flex:none}
+.pay-account-list dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.pay-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pay-account-actions button{margin-top:12px;padding:10px 8px;min-height:44px;font-size:14px}
+#ownerPayAccounts label.pay-account-toggle{display:flex;align-items:flex-start;gap:10px;min-height:44px;margin:14px 0 4px;color:#211f1b;font-size:14px;font-weight:600;cursor:pointer}
+#ownerPayAccounts .pay-account-toggle input{width:22px;height:22px;min-height:22px;padding:0;margin:1px 0 0;flex:none}
+#ownerPayAccounts h3{margin:0 0 8px;font-size:17px;overflow-wrap:anywhere}
+#ownerPayAccounts .msg:empty,#bdPaymentCard .msg:empty{display:none}
+#bdPaymentCard label,#ownerPayAccounts form label{margin-top:10px}
+.pay-account-hint{margin:4px 0 0;font-size:12px;color:#655f53}
 </style>
 <script>
 window.austinRecovery=(function(){
@@ -433,6 +447,20 @@ window.austinRecovery=(function(){
 <p class="small hidden" id="bdNewHint">After sending your application, you can add your profile photo and save your current GPS location.</p>
 </div>
 
+<div class="card hidden" id="bdPaymentCard">
+<h2>My payment account</h2>
+<p class="small">Add the bank account Austin Signature should use to pay you. Only you and the owner can see these details unless the owner allows your customers to see them.</p>
+<div id="bdPaymentStatus" class="pay-account-status hidden" role="status"></div>
+<form id="bdPaymentForm" class="hidden" autocomplete="off">
+<label for="bdPayBank">Bank name</label><input id="bdPayBank" name="bank_name" minlength="2" maxlength="80" autocomplete="off" placeholder="Enter your bank name" required>
+<label for="bdPayName">Account name</label><input id="bdPayName" name="account_name" minlength="2" maxlength="100" autocomplete="off" placeholder="Name on the bank account" required>
+<label for="bdPayNumber">Account number</label><input id="bdPayNumber" name="account_number" type="text" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" autocomplete="off" placeholder="10-digit account number" required>
+<button type="submit" id="bdPaySave">Save payment account</button>
+</form>
+<div id="bdPaymentMsg" class="msg" role="status" aria-live="polite"></div>
+<button type="button" id="bdPayRetry" class="secondary hidden">Try again</button>
+</div>
+
 <div class="card hidden" id="bdLocationCard">
 <h2>My current location</h2>
 <p class="small">Tap below to save your current GPS location. It updates only when you tap the button; this page does not track you continuously. Only you and the owner can see these coordinates.</p>
@@ -555,6 +583,7 @@ function bdLegacyLayout(){
  }
 }
 function clearPrivate(){
+ clearBarberPayment();
  requestVersion++;
  bdData=null;bdPhotoUrl='';bdPhotoKey='';bdDirty=false;bdBusy=false;bdTab='profile';bdFilter='confirmed';
  $('applicationForm').reset();hide('applicationForm',false);
@@ -698,6 +727,7 @@ async function load(){
  bdData=data;
  renderBarberDashboard(true,initial);
  msg('');
+ loadBarberPayment(false);
  await loadBarberPhoto();
  }catch(e){if(user===sessionUser&&version===requestVersion)msg(errorText(e),'bad');}
 }
@@ -714,6 +744,7 @@ async function pollBarber(){
    const statusChanged=bdData.profile.status!==data.profile.status||bdData.profile.exists!==data.profile.exists;
    bdData=data;
    renderBarberDashboard(statusChanged&&!bdDirty,false);
+   loadBarberPayment(false);
    if(fresh.length){
      $('bdBannerText').textContent=fresh.length===1?'You have a new booking alert.':'You have '+fresh.length+' new booking alerts.';
      hide('bdBanner',false);
@@ -882,6 +913,92 @@ $('bdRemoveLocation').onclick=async()=>{
  }catch(e){if(user===sessionUser){$('bdLocationMsg').className='msg bad';$('bdLocationMsg').textContent=errorText(e);}}
  finally{if(user===sessionUser){bdBusy=false;$('bdRemoveLocation').disabled=false;}}
 };
+/* ---------- Private barber payment account ---------- */
+let bdPayData=null,bdPayDirty=false,bdPaySaving=false,bdPayVersion=0,bdPaySession=0;
+function clearBarberPayment(){
+ bdPaySession++;bdPayVersion++;bdPayData=null;bdPayDirty=false;bdPaySaving=false;
+ $('bdPaymentForm').reset();hide('bdPaymentForm');hide('bdPaymentCard');hide('bdPaymentStatus');hide('bdPayRetry');
+ $('bdPaymentStatus').textContent='';$('bdPaymentMsg').textContent='';
+}
+function paintBarberPayment(data,fill=false){
+ bdPayData=data;
+ hide('bdPaymentCard',!data);
+ if(!data){$('bdPaymentForm').reset();hide('bdPaymentForm');return;}
+ hide('bdPaymentForm',false);hide('bdPayRetry');hide('bdPaymentStatus',false);
+ if(fill||!bdPayDirty){
+   $('bdPayBank').value=data.bank_name||'';
+   $('bdPayName').value=data.account_name||'';
+   $('bdPayNumber').value=data.account_number||'';
+   bdPayDirty=false;
+ }
+ $('bdPaymentStatus').textContent=!data.saved
+   ?'No payment account saved yet. Customers cannot see your payment details unless the owner allows it.'
+   :data.visible_to_customers
+     ?'Saved. You and the owner can see these details. The owner has also allowed customers with unpaid bookings with you to see them.'
+     :'Saved. Only you and the owner can see these details. Customers cannot see them.';
+ for(const id of ['bdPayBank','bdPayName','bdPayNumber','bdPaySave'])$(id).disabled=!data.can_edit||bdPaySaving;
+ hide('bdPaySave',!data.can_edit);
+ $('bdPaySave').textContent=bdPaySaving?'Saving...':'Save payment account';
+}
+async function loadBarberPayment(force=false){
+ const user=sessionUser,session=bdPaySession;
+ if(!user||bdPaySaving)return;
+ const v=++bdPayVersion;
+ try{
+   const data=await rpc('my_barber_payment_account');
+   if(user!==sessionUser||session!==bdPaySession||v!==bdPayVersion)return;
+   const current=document.activeElement;
+   const focused=current&&$('bdPaymentForm').contains(current);
+   paintBarberPayment(data,force);
+   if(focused&&current!==document.activeElement&&!current.disabled)current.focus({preventScroll:true});
+   if(!$('bdPayRetry').classList.contains('hidden')||$('bdPaymentMsg').dataset.loadError){
+     $('bdPaymentMsg').textContent='';delete $('bdPaymentMsg').dataset.loadError;
+   }
+ }catch(e){
+   if(user!==sessionUser||session!==bdPaySession||v!==bdPayVersion)return;
+   hide('bdPaymentCard',!(bdData&&bdData.profile&&bdData.profile.exists));
+   if(!bdPayData)hide('bdPaymentForm');
+   if(!force&&bdPayData)return;
+   $('bdPaymentMsg').className='msg bad';
+   $('bdPaymentMsg').textContent='Could not load your payment account. Please try again.';
+   $('bdPaymentMsg').dataset.loadError='1';
+   hide('bdPayRetry',false);
+ }
+}
+$('bdPaymentForm').addEventListener('input',()=>{bdPayDirty=true;});
+$('bdPayRetry').onclick=()=>loadBarberPayment(false);
+$('bdPaymentForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const user=sessionUser,session=bdPaySession;
+ if(!user||bdPaySaving||!bdPayData||!bdPayData.can_edit)return;
+ const bank=$('bdPayBank').value.trim(),name=$('bdPayName').value.trim(),number=$('bdPayNumber').value.trim();
+ const output=$('bdPaymentMsg');
+ delete output.dataset.loadError;
+ let error='';
+ if(bank.length<2||bank.length>80)error='Enter the bank name (2 to 80 characters).';
+ else if(name.length<2||name.length>100)error='Enter the account name (2 to 100 characters).';
+ else if(!/^[0-9]{10}$/.test(number))error='Enter a 10-digit account number.';
+ if(error){output.className='msg bad';output.textContent=error;return;}
+ bdPaySaving=true;bdPayVersion++;
+ paintBarberPayment(bdPayData);
+ output.className='msg';output.textContent='Saving...';
+ try{
+   const data=await rpc('save_my_barber_payment_account',{p_bank_name:bank,p_account_name:name,p_account_number:number});
+   if(user!==sessionUser||session!==bdPaySession)return;
+   bdPaySaving=false;bdPayDirty=false;
+   paintBarberPayment(data,true);
+   output.className='msg ok';output.textContent='Your payment account has been saved.';
+ }catch(err){
+   if(user!==sessionUser||session!==bdPaySession)return;
+   output.className='msg bad';output.textContent=errorText(err);
+ }finally{
+   if(user===sessionUser&&session===bdPaySession){
+     bdPaySaving=false;
+     if(bdPayData)paintBarberPayment(bdPayData);
+   }
+ }
+});
+
 start();
 </script>
 </main>
