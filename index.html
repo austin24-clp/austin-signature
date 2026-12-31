@@ -410,6 +410,7 @@ window.austinRecovery=(function(){
  return state;
 })();
 </script>
+<link rel="stylesheet" href="wallet.css?v=1">
 </head>
 <body>
 <header>
@@ -783,7 +784,9 @@ $('authBtn').onclick=async()=>{
     if(registering){
       const full_name=$('name').value.trim(),phone=$('phone').value.trim();
       if(!full_name||!phone){msg($('authMsg'),'Enter your name and phone number.','bad');return}
-      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone},emailRedirectTo:location.origin+location.pathname}});
+      const referral=window.austinSignupReferral?await window.austinSignupReferral():{};
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone,...referral},emailRedirectTo:location.origin+location.pathname}});
+      if(!error&&window.austinSignupReferralSaved)window.austinSignupReferralSaved();
       if(error)throw error;
       if(!data.session)msg($('authMsg'),'Account created. Check your email, tap the confirm link, then log in. Austin Signature will review your customer account before you can book.','ok');
     }else{
@@ -2033,5 +2036,6 @@ function resetPasswordVisibility(){
  }).catch(()=>{});
 })();
 </script>
+<script src="wallet.js?v=1"></script>
 </body>
 </html>

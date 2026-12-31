@@ -1,0 +1,90 @@
+/* Austin Signature wallets — white and warm gold */
+body.aw-active,body.aw-active>main{background:#fff!important}
+body.aw-active #app>:not(#awPanel):not(.customer-tabs):not(#bdTabs):not(#owner):not(#asOwnerFallback),
+body.aw-active #owner>:not(.tabs):not(#awPanel){display:none!important}
+body.aw-active>main>:not(#app):not(#notice){display:none!important}
+body.aw-active #app{background:#fff}
+#awPanel{width:100%;max-width:620px;margin:0 auto;padding:0 0 120px;color:#211f1b;min-width:0}
+#awPanel *,.aw-entry *{box-sizing:border-box}
+#awPanel button,.aw-entry button,.aw-entry.aw-entry{font-family:inherit;cursor:pointer}
+#awPanel button{margin:0;min-height:46px;padding:11px 14px;border-radius:12px;background:#c9a24b;color:#211f1b;border:1px solid #c9a24b;font-size:15px;font-weight:650;line-height:1.3}
+#awPanel button.aw-secondary{background:#fff;color:#795609;border-color:#dfc892}
+#awPanel button.aw-danger{background:#fff;color:#b42318;border-color:#e8c8c5}
+#awPanel button:focus-visible,.aw-entry:focus-visible{outline:3px solid #8b681b;outline-offset:2px}
+#awPanel svg,.aw-entry svg{width:22px;height:22px;flex:none}
+#awPanel h2{font-size:21px;line-height:1.3;color:#211f1b;margin:0;font-weight:700}
+#awPanel h3{font-size:16px;line-height:1.35;color:#211f1b;margin:0 0 12px;font-weight:650}
+#awPanel p{margin:5px 0;overflow-wrap:anywhere}
+#awPanel label{display:block;margin:13px 0 6px;color:#3f3a31;font-size:14px;font-weight:500}
+#awPanel input,#awPanel select,#awPanel textarea{display:block;width:100%;min-width:0;min-height:48px;padding:11px 12px;border:1px solid #ddd8ce;border-radius:12px;background:#fff;color:#211f1b;font:inherit;font-size:16px}
+#awPanel input:focus,#awPanel select:focus{outline:2px solid #c9a24b;outline-offset:0;border-color:#c9a24b}
+#awPanel .aw-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;margin:0 0 16px;text-align:center}
+#awPanel .aw-top button{width:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;border:1px solid #ebe9e4;color:#795609}
+#awPanel .aw-top:after{content:"";display:none}
+#awPanel .aw-card{background:#fff;border:1px solid #ebe8e1;border-radius:18px;padding:18px;margin:0 0 14px;box-shadow:0 2px 12px rgba(30,28,24,.045);min-width:0}
+#awPanel .aw-listcard{padding:17px 0 2px;overflow:hidden}
+#awPanel .aw-listcard>h3,#awPanel .aw-listcard>.aw-pad{padding-left:17px;padding-right:17px}
+#awPanel .aw-balance{position:relative;overflow:hidden;padding:23px 20px 20px;background:linear-gradient(135deg,#fff9e9 0%,#f8edcf 55%,#f2dfa9 100%);border-color:#e6d3a4;border-radius:22px}
+#awPanel .aw-balance:after{content:"";position:absolute;width:170px;height:170px;border:25px solid rgba(201,162,75,.12);border-radius:50%;right:-65px;top:-65px;pointer-events:none}
+.aw-kicker{display:flex;align-items:center;gap:8px;color:#795609;font-size:13px;font-weight:650;letter-spacing:.02em}
+#awPanel .aw-kicker svg{width:20px;height:20px}
+#awPanel .aw-amount{font-size:clamp(34px,11vw,46px);line-height:1.15;font-weight:750;letter-spacing:-.035em;margin:12px 0 8px;color:#211f1b;overflow-wrap:anywhere;position:relative;z-index:1}
+#awPanel .aw-muted,#awPanel small{font-size:13px;line-height:1.5;color:#625d55}
+#awPanel small{display:block;overflow-wrap:anywhere}
+#awPanel .aw-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(139,104,27,.16);position:relative;z-index:1}
+#awPanel .aw-quick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;padding:4px 2px;color:#3f3a31;font-size:13px;font-weight:550;box-shadow:none}
+.aw-icon{width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#f8f0dc;color:#8b681b;flex:none}
+#awPanel .aw-quick .aw-icon{background:#fff;width:46px;height:46px;box-shadow:0 1px 5px rgba(30,28,24,.06)}
+#awPanel .aw-row{display:flex;align-items:center;gap:13px;width:100%;min-height:66px;padding:13px 17px;margin:0;border:0;border-bottom:1px solid #efede8;border-radius:0;background:#fff;color:#3f3a31;text-align:left;font-weight:450;box-shadow:none}
+#awPanel .aw-row:last-child{border-bottom:0}
+#awPanel .aw-rowtext{flex:1;min-width:0;overflow-wrap:anywhere}
+#awPanel .aw-rowtext strong{display:block;font-size:15px;font-weight:550;line-height:1.35;color:#302c25}
+#awPanel .aw-rowtext small{margin-top:3px}
+#awPanel .aw-credit{flex:none;color:#176c38;font-size:15px;font-weight:700;white-space:nowrap}
+#awPanel .aw-chev{color:#8b681b;font-size:22px;line-height:1}
+#awPanel .aw-badge{display:inline-block;flex:none;padding:4px 9px;border-radius:20px;background:#f8f0dc;color:#795609;font-size:12px;font-weight:600;line-height:1.4}
+#awPanel .aw-badge.ok{background:#edf6ef;color:#176c38}
+#awPanel .aw-badge.bad{background:#fdf0ee;color:#b42318}
+#awPanel .aw-empty{padding:8px 17px 20px;color:#625d55;font-size:14px}
+#awPanel .aw-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+#awPanel .aw-full{margin-top:14px;width:100%}
+#awPanel .aw-codebox{background:#fcf8ee;border:1px dashed #c9a24b;border-radius:14px;padding:15px;text-align:center;margin:14px 0}
+#awPanel .aw-code{font-size:25px;letter-spacing:.08em;font-weight:750;color:#795609;overflow-wrap:anywhere}
+#awPanel .aw-link{display:block;width:100%;text-align:left;font-size:13px!important;background:#fafaf8}
+#awPanel dl{margin:0}
+#awPanel dl>div{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #efede8}
+#awPanel dl>div:last-child{border-bottom:0}
+#awPanel dt{color:#625d55;font-size:14px}
+#awPanel dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere;min-width:0}
+#awPanel .aw-account{font-size:20px;letter-spacing:.025em}
+#awPanel .aw-message{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#fcf8ee;border:1px solid #e6d3a4;font-size:14px;overflow-wrap:anywhere}
+#awPanel .aw-message:empty{display:none}
+#awPanel .aw-message.bad{background:#fdf0ee;border-color:#efccc7;color:#b42318}
+#awPanel .aw-message.ok{background:#edf6ef;border-color:#cce5d2;color:#176c38}
+#awPanel .aw-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 0}
+#awPanel .aw-stats>div{padding:12px;background:#faf8f3;border-radius:12px}
+#awPanel .aw-stats b{display:block;font-size:21px;color:#211f1b}
+#awPanel .aw-segment{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#f4f2ed;border-radius:14px;margin-bottom:14px}
+#awPanel .aw-segment button{background:transparent;border:0;padding:9px 4px;font-size:13px;color:#625d55;border-radius:10px;min-height:44px}
+#awPanel .aw-segment button[aria-pressed=true]{background:#fff;color:#795609;box-shadow:0 1px 5px rgba(30,28,24,.1)}
+#awPanel .aw-request-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+#awPanel .aw-request-head h3{margin:0 0 3px;overflow-wrap:anywhere}
+#awPanel .aw-request-amount{font-size:22px;font-weight:750;white-space:nowrap}
+#awPanel .aw-referral-head{display:flex;gap:13px;align-items:center;margin-bottom:10px}
+#awPanel .aw-referral-head h3{margin:0}
+.aw-entry{display:flex!important;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:14px 16px;background:#fff;border:1px solid #e6d5ad;border-radius:16px;text-align:left;color:#211f1b;box-shadow:0 2px 10px rgba(30,28,24,.055);min-height:70px}
+.aw-entry .aw-entry-text{display:block;flex:1;min-width:0}
+.aw-entry strong{display:block;font-size:16px;line-height:1.3;color:#211f1b;font-weight:650}
+.aw-entry small{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:#625d55;font-weight:450}
+.aw-entry .aw-entry-value{font-size:16px;font-weight:750;color:#795609;white-space:nowrap}
+.aw-entry[hidden],#awPanel[hidden],.aw-entry.hidden{display:none!important}
+.aw-signup-note{font-size:12px;color:#625d55;margin:5px 0 0}
+@media(max-width:350px){
+#awPanel .aw-card{padding:14px}
+#awPanel .aw-balance{padding:18px 14px}
+#awPanel .aw-row{padding:12px;gap:9px}
+#awPanel .aw-icon{width:36px;height:36px}
+#awPanel .aw-credit{font-size:14px}
+.aw-entry{padding:12px;gap:9px}
+.aw-entry .aw-entry-value{font-size:14px}
+}
