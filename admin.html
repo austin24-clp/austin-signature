@@ -374,19 +374,12 @@ body:has(#app:not(.hidden)):not(.password-recovery) #app .filters button{padding
 #ownerPayAccounts .msg.owner-pay-copy{margin-top:6px}
 
 /* Account settings */
-body:has(#app:not(.hidden)):not(.password-recovery)>header{grid-template-columns:58px minmax(0,1fr) auto}
-body>header .as-open{grid-column:3;grid-row:1 / span 2;align-self:center;justify-self:end;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:58px;min-width:44px;min-height:48px;margin:0;padding:3px 2px;border:1px solid #eadcb9;border-radius:12px;background:#fbf5e5;color:#795609;font-size:11px;font-weight:650;line-height:1.2}
-body>header .as-open svg{width:21px;height:21px;display:block}
-@media(min-width:351px) and (max-width:380px){
-body:has(#app:not(.hidden)):not(.password-recovery)>header h1{font-size:15px;letter-spacing:.025em}
-}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .tabs button{min-width:0;box-sizing:border-box;letter-spacing:0;white-space:nowrap}
 @media(max-width:350px){
-body:has(#app:not(.hidden)):not(.password-recovery)>header{grid-template-columns:44px minmax(0,1fr) auto;column-gap:8px}
-body:has(#app:not(.hidden)):not(.password-recovery)>header .logo{width:44px;height:47px}
-body:has(#app:not(.hidden)):not(.password-recovery)>header h1{font-size:13px;letter-spacing:.025em}
-body:has(#app:not(.hidden)):not(.password-recovery)>header .tag{font-size:11px}
-body>header .as-open{width:46px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .tabs button{font-size:11px;padding-left:1px;padding-right:1px}
 }
+body:has(#app:not(.hidden)):not(.password-recovery) #app #asOwnerFallback #asOpen{grid-column:5}
 html.as-settings-open,body.as-settings-open{overflow:hidden}
 #asSettings{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:#f3f3f1;color:#211f1b;overflow:auto;overscroll-behavior:contain;text-align:left;z-index:100}
 #asSettings::backdrop{background:rgba(33,31,27,.35)}
@@ -461,7 +454,6 @@ window.austinRecovery=(function(){
 <img class="logo" alt="Austin Signature logo" src="logo-straight.png">
 <div><h1>Austin Signature</h1><p class="tag">Owner control panel</p><p class="tag staff-tagline">Clean Fades, Real Signature Style.</p></div>
 <nav aria-label="Website"><a href="./">View website</a></nav>
-<button type="button" id="asOpen" class="as-open hidden" aria-haspopup="dialog" aria-controls="asSettings" aria-label="Settings"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Settings</span></button>
 </div></header>
 <main>
 <section id="auth" class="card hidden">
@@ -515,6 +507,7 @@ window.austinRecovery=(function(){
 <button type="button" id="tabCustomers" data-tab="customers" aria-pressed="false"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20v-1.5A5.5 5.5 0 0 1 8.3 13h1.4a5.5 5.5 0 0 1 5.5 5.5V20M16 5.2a3.2 3.2 0 0 1 0 6.2M18 13.4a4.8 4.8 0 0 1 3.2 4.6V20"/></svg></span><span>Customers</span></button>
 <button type="button" id="tabBarbers" data-tab="barbers" aria-pressed="false"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.5 15.5M20 20 8.5 8.5"/></svg></span><span>Barbers</span></button>
 <button type="button" id="tabPayments" data-tab="payments" aria-pressed="false"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></svg></span><span>Payments</span></button>
+<button type="button" id="asOpen" class="as-open hidden" aria-haspopup="dialog" aria-controls="asSettings" aria-label="Settings"><span class="nav-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><span>Settings</span></button>
 </div>
 
 <section id="bookingsPanel">
@@ -581,6 +574,7 @@ window.austinRecovery=(function(){
 <p id="payPageInfo" class="small" style="text-align:center"></p>
 </section>
 </div>
+<div class="tabs hidden" id="asOwnerFallback" role="group" aria-label="Account navigation"></div>
 </section>
 <dialog id="asSettings" aria-label="Account settings">
 <div id="asHero"><div class="as-hero-inner">
@@ -1044,7 +1038,7 @@ async function run(name,args,success){
  if(busy)return;
  busy=true;
  const user=sessionUser;
- $('owner').querySelectorAll('button,input,select').forEach(el=>el.disabled=true);
+ $('owner').querySelectorAll('button,input,select').forEach(el=>{if(el.id!=='asOpen')el.disabled=true;});
  msg('Saving...');
  try{
  await rpc(name,args);
@@ -1600,6 +1594,12 @@ function resetPasswordVisibility(){
    // Keep the control in place while the customer dashboard briefly rechecks the same account.
    const checking=role==='customer'&&signed&&!recovery&&accountCheckPending&&ownerRoutedUser===user.id;
    opener.classList.toggle('hidden',!(show||checking));
+   if(role==='owner'){
+     const ownerHidden=$('owner').classList.contains('hidden');
+     const nav=ownerHidden?$('asOwnerFallback'):$('owner').querySelector('.tabs');
+     if(opener.parentElement!==nav)nav.appendChild(opener);
+     $('asOwnerFallback').classList.toggle('hidden',!(ownerHidden&&(show||checking)));
+   }
    if(dialog.open&&(!signed||recovery))close(false);
  }
  function setUser(next){

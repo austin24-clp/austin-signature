@@ -337,18 +337,10 @@ body:not(:has(#app:not(.hidden))){padding-left:env(safe-area-inset-left,0px);pad
 .bank-title{overflow-wrap:anywhere}
 
 /* Account settings */
-body:has(#app:not(.hidden)):not(.password-recovery)>header{grid-template-columns:58px minmax(0,1fr) auto}
-body>header .as-open{grid-column:3;grid-row:1 / span 2;align-self:center;justify-self:end;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:58px;min-width:44px;min-height:48px;margin:0;padding:3px 2px;border:1px solid #eadcb9;border-radius:12px;background:#fbf5e5;color:#795609;font-size:11px;font-weight:650;line-height:1.2}
-body>header .as-open svg{width:21px;height:21px;display:block}
-@media(min-width:351px) and (max-width:380px){
-body:has(#app:not(.hidden)):not(.password-recovery)>header h1{font-size:15px;letter-spacing:.025em}
-}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs button{min-width:0;box-sizing:border-box;letter-spacing:0;white-space:nowrap}
 @media(max-width:350px){
-body:has(#app:not(.hidden)):not(.password-recovery)>header{grid-template-columns:44px minmax(0,1fr) auto;column-gap:8px}
-body:has(#app:not(.hidden)):not(.password-recovery)>header .logo{width:44px;height:47px}
-body:has(#app:not(.hidden)):not(.password-recovery)>header h1{font-size:13px;letter-spacing:.025em}
-body:has(#app:not(.hidden)):not(.password-recovery)>header .tag{font-size:11px}
-body>header .as-open{width:46px}
+body:has(#app:not(.hidden)):not(.password-recovery) #app .customer-tabs button{font-size:11px;padding-left:1px;padding-right:1px}
 }
 html.as-settings-open,body.as-settings-open{overflow:hidden}
 #asSettings{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:#f3f3f1;color:#211f1b;overflow:auto;overscroll-behavior:contain;text-align:left;z-index:100}
@@ -424,7 +416,6 @@ window.austinRecovery=(function(){
 <img class="logo" alt="Austin Signature logo" src="logo-straight.png">
 <h1>Austin Signature</h1>
 <p class="tag">Clean Fades, Real Signature Style.</p>
-<button type="button" id="asOpen" class="as-open hidden" aria-haspopup="dialog" aria-controls="asSettings" aria-label="Settings"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Settings</span></button>
 </header>
 <main>
 
@@ -508,6 +499,7 @@ window.austinRecovery=(function(){
 <button type="button" role="tab" id="ctBarbers" aria-controls="customerBarberPanel" aria-selected="false" data-customer-tab="barbers"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.5 15.5M20 20 8.5 8.5"/></svg></span><span>Barbers</span></button>
 <button type="button" role="tab" id="ctBookings" aria-controls="customerBookings" aria-selected="false" data-customer-tab="bookings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M9 10h6M9 14h6M9 18h3"/></svg></span><span>Bookings</span></button>
 <button type="button" role="tab" id="ctShop" aria-controls="customerShop" aria-selected="false" data-customer-tab="shop"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 9.5 5 4h14l2 5.5M4 10v10h16V10M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/></svg></span><span>Shop</span></button>
+<button type="button" id="asOpen" class="as-open hidden" aria-haspopup="dialog" aria-controls="asSettings" aria-label="Settings"><span class="nav-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><span>Settings</span></button>
 </div>
 <div id="customerBook" role="tabpanel" aria-labelledby="ctBook">
 <div class="card"><h2>1. Choose services</h2><p class="small">Official prices from Austin Signature. You can choose more than one service.</p><div id="services" class="small">Loading...</div></div>
