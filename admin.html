@@ -429,6 +429,7 @@ body select.bank-select,body:has(#app:not(.hidden)):not(.password-recovery) #app
 body select.bank-select:focus{outline:3px solid #e8d29e;outline-offset:1px;border-color:var(--gold-text)}
 body select.bank-select option,body select.bank-select optgroup{background:#fff;color:var(--text);font-size:16px}
 body select.bank-select:disabled{opacity:.65;cursor:default}
+@media(max-width:600px){#bookings .actions:has([data-action=complete]):has([data-action=paid]){grid-template-columns:1fr}}
 </style>
 <script>
 window.austinRecovery=(function(){
@@ -820,7 +821,7 @@ function bookingHTML(b){
  const buttons=[];
  if(b.status==='pending')buttons.push(action(b,'confirm','Confirm booking'),action(b,'reject','Reject booking','danger'));
  if(b.status==='confirmed')buttons.push(action(b,'complete','Mark service completed'));
- if(b.status==='completed'&&b.payment_status==='unpaid')buttons.push(action(b,'paid','Record payment as paid'));
+ if(canConfirmPayment(b))buttons.push(action(b,'paid','Confirm payment',b.status==='confirmed'?'secondary confirm-payment':'confirm-payment'));
  if(buttons.length)h+='<div class="actions">'+buttons.join('')+'</div>';
  return h+'</article>';
 }
@@ -836,6 +837,9 @@ function barberHTML(b){
  if(b.status!=='suspended')buttons.push('<button type="button" class="danger" data-barber="'+esc(b.id)+'" data-status="suspended">'+(b.status==='pending'?'Decline application':'Suspend barber')+'</button>');
  return h+'<div class="actions">'+buttons.join('')+'</div></article>';
 }
+function canConfirmPayment(b){
+ return b.payment_status==='unpaid'&&(b.status==='confirmed'||b.status==='completed');
+}
 function paymentHTML(b){
  const br=dashboard.barbers.find(x=>x.id===b.barber_id);
  let h='<article class="card" data-card="'+esc(b.id)+'"><div class="booking-head"><div><h3>'+esc(b.customer_name||'Customer')+'</h3><p>'+esc(date(b.starts_at))+'</p></div>'+badge(b.payment_status)+'</div>';
@@ -843,14 +847,17 @@ function paymentHTML(b){
  h+=contacts(b.customer_phone);
  h+='<div class="details">'+detail('Services',(b.services||[]).map(s=>s.name).join(', '),true)
  +detail('Location',b.location_type==='home'?'Home service':'At the shop')
- +detail('Barber',br?br.name:'Not assigned')+detail('Payment method',paymentMethodLabel(b.payment_method),true)+'</div>';
+ +detail('Barber',br?br.name:'Not assigned')+detail('Payment method',paymentMethodLabel(b.payment_method))+detail('Payment status',label(b.payment_status))+'</div>';
  h+='<div class="price-box"><div class="tot"><span>Services</span><span>'+naira(b.services_total_ngn)+'</span></div>';
  if(b.location_type==='home')h+='<div class="tot"><span>Home-service fee</span><span>'+naira(b.home_fee_ngn)+'</span></div><div class="tot"><span>Transport</span><span>'+naira(b.transport_fee_ngn)+'</span></div>';
  h+='<div class="tot big"><span>Total</span><span>'+naira(totalOf(b))+'</span></div></div>';
  if(b.payment_status==='unpaid'){
-   if(b.status==='completed')h+=action(b,'paid','Mark as paid');
-   else h+='<p class="small">Payment can be recorded after you mark this service completed in Bookings.</p>';
-   if(b.payment_method==='transfer')h+='<p class="small">Customer chose bank transfer. Mark as paid only after verifying receipt.</p>';
+   if(canConfirmPayment(b)){
+     h+='<p class="small payment-confirm-hint">'+(b.payment_method==='transfer'?'Customer chose bank transfer. ':'')+'Confirm only after verifying that you received the full payment.</p>';
+     h+=action(b,'paid','Confirm payment','confirm-payment');
+   }else{
+     h+='<p class="small">Payment can only be confirmed for a confirmed or completed booking.</p>';
+   }
  }else if(b.payment_status==='paid')h+='<p class="small" style="color:var(--ok)">Full payment recorded.</p>';
  return h+'</article>';
 }
@@ -1107,11 +1114,12 @@ async function handleAction(e){
  if(kind==='reject'&&!confirm('Reject this booking?'))return;
  if(kind==='complete'&&!confirm('Mark this booking as completed?'))return;
  if(kind==='paid'){
- if(b.status!=='completed'){msg('Mark the service completed before recording payment.','bad');return;}
- const total=Number(b.services_total_ngn)+Number(b.home_fee_ngn)+Number(b.transport_fee_ngn||0);
- if(!confirm('Have you received the full payment of '+naira(total)+'? This only records the payment.'))return;
+ if(b.payment_status==='paid'){msg('This payment has already been confirmed.','bad');return;}
+ if(!canConfirmPayment(b)){msg('Payment can only be confirmed for an unpaid booking that is confirmed or completed.','bad');return;}
+ const total=totalOf(b);
+ if(!confirm('Have you received the full payment of '+naira(total)+' from '+(b.customer_name||'Customer')+' ('+paymentMethodLabel(b.payment_method)+') for booking #'+b.id.slice(0,8)+'? This only records the payment.'))return;
  }
- const labels={assign:'Barber assignment saved.',transport:args.p_transport_agreed||b.transport_confirmed?'Transport charge saved.':'Transport charge saved. Waiting for the customer to accept it.',confirm:'Booking confirmed.',reject:'Booking rejected.',complete:'Booking marked completed.',paid:'Payment recorded.'};
+ const labels={assign:'Barber assignment saved.',transport:args.p_transport_agreed||b.transport_confirmed?'Transport charge saved.':'Transport charge saved. Waiting for the customer to accept it.',confirm:'Booking confirmed.',reject:'Booking rejected.',complete:'Booking marked completed.',paid:'Payment confirmed.'};
  let success=labels[kind];
  if(kind==='transport')success=(args.p_transport_agreed||(b.transport_confirmed&&args.p_transport_fee===b.transport_fee_ngn))?'Transport charge saved and confirmed.':'Transport charge saved. Waiting for the customer to accept it.';
  await run('admin_booking_action',args,success);
