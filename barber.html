@@ -1242,7 +1242,7 @@ function resetPasswordVisibility(){
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const role="barber",redirectTo="https://austin-signature.netlify.app/barber";
+ const role="barber",redirectTo="https://austin24-clp.github.io/austin-signature/barber.html";
  const state=window.austinRecovery;
  let verified=false,saving=false,sending=false;
  const say=(id,text,type='')=>{$(id).textContent=text;$(id).className='msg '+type;};
@@ -1456,7 +1456,7 @@ function resetPasswordVisibility(){
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const role="barber",redirectTo="https://austin-signature.netlify.app/barber";
+ const role="barber",redirectTo="https://austin24-clp.github.io/austin-signature/barber.html";
  const dialog=$('asSettings'),opener=$('asOpen'),app=$('app');
  let user=null,view='main',stack=[],saving=false,sending=false,loggingOut=false,generation=0;
  const say=(id,text,type='')=>{$(id).textContent=text;$(id).className=$(id).id==='asMainMsg'?'msg as-main-msg '+type:'msg '+type;};
@@ -1747,7 +1747,7 @@ function resetPasswordVisibility(){
  };
 
  $('asShare').onclick=async()=>{
-   const url='https://austin-signature.netlify.app/';
+   const url='https://austin24-clp.github.io/austin-signature/';
    say('asMainMsg','');
    try{
      if(navigator.share){
